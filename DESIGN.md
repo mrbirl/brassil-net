@@ -161,8 +161,9 @@ Gaps from `grid-auto-flow: dense` not perfectly packing are acceptable — they 
 - Photo title in Fraunces ~42px, `#FF5C1F`, left-aligned, directly below the hero
 - Metadata: location + date in IBM Plex Mono muted, below the title
 - Description (`longDescription` falling back to `description`), max 62ch
-- "Request a print" row: muted note + ink pill CTA (mailto for now). No prices shown.
-- `TODO:` request-print form (launch 2), related photos
+- View-only: no prices, no print CTA (print sales shelved)
+- Hero letterbox background is the page background, not black
+- `TODO:` related photos
 
 ### CV page (`/cv`)
 
@@ -228,4 +229,3 @@ Use Unsplash URLs as hero photo placeholders until real photos are dropped in. D
 - Wire homepage hero photo from content collection (`heroCandidate: true` photos)
 - CV page detailed treatment
 - Apps index page visual treatment
-- Print request form loading/error states

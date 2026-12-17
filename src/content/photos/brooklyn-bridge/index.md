@@ -1,7 +1,7 @@
 ---
 title: "Brooklyn Bridge"
 slug: "brooklyn-bridge"
-description: "Looking up as I crossed Brooklyn Bridge. Printed on Ilford cotton textured paper - a highly textured art paper that emphasises dark ink and bright whites."
+description: "Looking up as I crossed Brooklyn Bridge."
 image: ./photo.jpg
 featured: false
 heroCandidate: false

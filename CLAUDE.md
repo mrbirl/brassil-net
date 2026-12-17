@@ -7,7 +7,7 @@ Personal hub site for Cian Brassil — photography, apps, CV, and links to past 
 - Replace an existing Shopify-hosted photography site (~€300/year) with a self-built static site costing near zero.
 - Serve as a hub landing page linking to photography, vibe-coded apps, CV, and previous startup sites.
 - Photography is the primary content; everything else is secondary.
-- Prints are available on request (by email); the site is not a shop.
+- Photos are view-only. No print sales planned in the medium term; the site is not a shop.
 
 ## Tech stack
 
@@ -86,7 +86,7 @@ Adding a new app = create one .md file here. No code changes.
 
 - `/` — hub landing, hero photo, nameplate, doors to Photographs and About
 - `/photos` — gallery grid
-- `/photos/[slug]` — single photo, description, "Request a print" (mailto for now; form in launch 2)
+- `/photos/[slug]` — single photo, title, metadata, description (view-only)
 - `/about` — short bio + contact
 - `/404` — not-found page
 
@@ -96,11 +96,11 @@ Adding a new app = create one .md file here. No code changes.
 
 Their stub pages were deleted for launch 1 (recover from git history: `git show 68c9fa5:src/pages/cv.astro`, `git show 68c9fa5:src/pages/apps.astro`). The `apps` content collection and `src/content/apps/` are kept. To bring either back: recreate the page, add it to the nav/footer in `src/layouts/BaseLayout.astro`, add a homepage door in `src/pages/index.astro` (the door grid currently assumes two doors — see `.door-first`), add it to `src/pages/sitemap.xml.ts`, and remove its temporary redirect from `public/_redirects`. Tracked in `TODO.md`.
 
-## Print-ordering flow
+## Print-ordering flow (shelved)
 
-**Launch 1 (current):** the detail page shows no prices. A "Request a print" link opens a prefilled email to `PRINT_REQUEST_EMAIL` (`src/site.ts`). Cian replies with sizes and price. `priceEUR` stays in the frontmatter but is not displayed.
+**Current:** photos are view-only. No prices, no "request a print" link, no form. `printOptions` / `priceEUR` stay in the frontmatter (imported from Shopify) but are not displayed. Do not add print-sales UI unless Cian asks.
 
-**Launch 2 (planned, v1 manual flow):**
+**If print sales come back, the intended v1 manual flow is:**
 
 1. User fills request form on a photo page (name, email, size/paper choice, shipping address, notes).
 2. Form POSTs to `/functions/api/request-print.ts`.
@@ -142,8 +142,7 @@ Full design system is in `DESIGN.md` — read that alongside this file for any v
 
 ## Development workflow
 
-Site-wide constants (contact / print-request email) live in `src/site.ts`.
-
+Site-wide constants (contact email) live in `src/site.ts`.
 
 - **Install:** `pnpm install`
 - **Dev server:** `pnpm dev` (runs on `localhost:4321`)
@@ -152,7 +151,7 @@ Site-wide constants (contact / print-request email) live in `src/site.ts`.
 - **Test Pages Functions locally:** `pnpm wrangler pages dev ./dist` (requires build first)
 - **Deploy:** push to `main` branch; Cloudflare Pages auto-deploys. PRs get preview deployments automatically.
 
-Environment variables (set in Cloudflare Pages dashboard, never committed):
+Environment variables — only needed if the shelved print-request form is built (set in Cloudflare Pages dashboard, never committed). None are needed today:
 - `RESEND_API_KEY`
 - `NOTIFICATION_EMAIL` (where print requests go)
 - `TURNSTILE_SECRET_KEY`
@@ -167,7 +166,7 @@ This project uses **Astro 6**. Key differences from older docs you may find onli
 
 - Content collection config lives at `src/content.config.ts` (not `src/content/config.ts`).
 - Collections require a `loader` — use `glob` from `astro/loaders` for file-based collections.
-- Output is `static`; all Astro pages are pre-rendered. The Cloudflare adapter is *not* configured in `astro.config.mjs` (removed as unnecessary; `@astrojs/cloudflare` is still listed in `package.json` and could be dropped). Pages Functions in `functions/` are deployed by Cloudflare Pages independently of Astro.
+- Output is `static`; all Astro pages are pre-rendered. The Cloudflare adapter is *not* configured in `astro.config.mjs` and the `@astrojs/cloudflare` package has been removed. Pages Functions in `functions/` are deployed by Cloudflare Pages independently of Astro.
 - Tailwind CSS v3 (not v4). Config is in `tailwind.config.mjs`. No dark mode.
 - View Transitions: use `<ClientRouter />` from `astro:transitions` — the old `<ViewTransitions />` alias was removed in Astro 6.
 
@@ -175,7 +174,7 @@ This project uses **Astro 6**. Key differences from older docs you may find onli
 
 - TypeScript everywhere feasible (Astro pages can be `.astro` with TS frontmatter; Functions are `.ts`).
 - 2-space indentation.
-- Prefer Astro components over framework islands. Only reach for a React/Svelte island when genuine client-side interactivity is needed (e.g. the print-request form with live validation).
+- Prefer Astro components over framework islands. Only reach for a React/Svelte island when genuine client-side interactivity is needed (e.g. a form with live validation).
 - Tailwind utility classes in markup; extract to components when repeated 3+ times.
 - Keep Pages Functions small and single-purpose.
 - Validate all form input server-side with Zod. Never trust client validation alone.

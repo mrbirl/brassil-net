@@ -1,23 +1,21 @@
 # TODO
 
 Working list to first launch of the live site. Tick items off as they land.
-Scope for launch 1: photos + request-a-print by email + About. CV and Apps are hidden (planned to return, see "Later").
+Scope for launch 1: view-only photos + About. No print sales (shelved). CV and Apps are hidden (planned to return, see "Later").
 
 ## Status (handoff for the next session)
 
-- **2026-11-16:** Launch 1 code merged to `main` and pushed, which should trigger the Cloudflare Pages auto-deploy (not verified from the Claude session — no Cloudflare access there).
-- **Next step is Cian's:** review the deployed site on its `*.pages.dev` URL, then raise specific fixes in a follow-up session. Only after that review does brassil.net get pointed at Cloudflare (see "Cloudflare Pages and DNS").
-- The domain currently serves nothing (Shopify subscription lapsed).
+- **2026-12-17:** Photos made view-only (print request removed). `main` auto-deploys to https://brassil-net.pages.dev, which is serving the latest build.
+- **Only blocker to going live is DNS.** brassil.net is registered at Amazon (expires 2027-06-01) with DNS on Route 53, still pointing at Shopify (dead). Email is Google Workspace (MX → `aspmx.l.google.com` etc.) and must survive the move.
 - Unchecked items below are open; anything needing Cian's input is marked **Cian**.
 
 ## Launch 1: get the site live
 
 ### Photo detail page (`src/pages/photos/[slug].astro`)
 - [x] Render `longDescription` if present, else `description`
-- [x] No prices shown (`priceEUR` kept in frontmatter, not displayed)
-- [x] "Request a print" mailto to cian@brassil.net, prefilled with title + URL (`src/site.ts`)
-- [ ] Hero letterbox: the black side bands don't quite match the photo's own blacks on dark images (visible seam on Achill Island Dawn). Consider a background matching the page instead of `#0A0A0A`.
-- [ ] **Cian:** title font (Fraunces, accent): kept for now; revisit if it still feels off
+- [x] View-only: no prices, no print CTA (`printOptions`/`priceEUR` kept in frontmatter, not displayed)
+- [x] Hero letterbox uses the page background instead of a black band
+- [ ] **Cian:** title font (Fraunces, always accent orange — `DESIGN.md` otherwise reserves accent for hover): kept for now; revisit if it still feels off
 
 ### Hide CV and Apps
 - [x] Homepage doors are now Photographs + About
@@ -36,25 +34,27 @@ Scope for launch 1: photos + request-a-print by email + About. CV and Apps are h
 - [x] Open Graph / social share tags, canonical URLs
 - [x] `public/_redirects`: Shopify `/products/<handle>` → `/photos/<handle>`, collections → `/photos`
 - [x] Gallery header no longer shows a made-up year when photos have no `dateTaken`
-- [ ] Add more `heroCandidate: true` photos (currently 1 of 25) — and decide if the hero should rotate per visit (needs a few lines of client JS; static build otherwise always shows the first)
 
-### Cloudflare Pages and DNS
-- [ ] Confirm the Pages project: production branch `main`, build `pnpm build`, output `dist`, Node >= 22.12 (`NODE_VERSION` env var if needed)
-- [x] Merge to `main` → auto-deploy
-- [ ] **Cian:** check the deploy succeeded and review the `*.pages.dev` URL (desktop + phone)
-- [ ] **Cian:** check brassil.net DNS today (Route 53 vs Cloudflare). **Preserve MX records** — cian@brassil.net must keep working, the site now depends on it
-- [ ] Add brassil.net (and www) as custom domains on the Pages project; move nameservers to Cloudflare if not already
-- [ ] Test a few old Shopify URLs redirect correctly once live
+### Review
+- [ ] **Cian:** review https://brassil-net.pages.dev on desktop + phone
+
+### Cloudflare DNS cutover (apex on Pages requires the zone on Cloudflare nameservers)
+- [ ] Cloudflare → add site `brassil.net` (Free plan); let it scan existing records
+- [ ] **Check all 5 Google MX records came across exactly**; compare against a Route 53 zone export for anything else (Google verification, DKIM `google._domainkey`, other subdomains)
+- [ ] Delete the imported Shopify records: apex A `23.227.38.65`, `www` CNAME `shops.myshopify.com`
+- [ ] Pages project → Custom domains → add `brassil.net` and `www.brassil.net`
+- [ ] AWS → Route 53 → Registered domains → brassil.net → set name servers to Cloudflare's two (registrar stays Amazon for now)
+- [ ] Wait for Cloudflare to show the zone active; HTTPS certificate issues automatically
+- [ ] Redirect rule: `www.brassil.net/*` → `https://brassil.net/$1` (301)
+- [ ] Verify: https://brassil.net loads, www redirects, an old `/products/<handle>` URL redirects, **a test email to cian@brassil.net arrives**
+
+## After launch (not blocking)
+- [ ] Delete the Route 53 hosted zone once Cloudflare DNS is confirmed working
+- [ ] Domain registrar move (Gandi vs INWX, or Cloudflare Registrar) before the 2027-06-01 renewal
+- [ ] Add an SPF record for brassil.net (none exists today; `v=spf1 include:_spf.google.com ~all`)
 - [ ] Enable Cloudflare Web Analytics (optional)
-- [ ] Final pass: Lighthouse/Core Web Vitals, mobile check
-
-## Launch 2: print-request form (replaces the mailto)
-- [ ] Request form on the detail page (name, email, size/paper, shipping address, notes)
-- [ ] Turnstile widget + server-side verification
-- [ ] `functions/api/request-print.ts`: Zod validation, send email via Resend
-- [ ] Resend account, verify brassil.net as a sending domain
-- [ ] Set `RESEND_API_KEY`, `NOTIFICATION_EMAIL`, `TURNSTILE_SECRET_KEY`, `PUBLIC_TURNSTILE_SITE_KEY` in Cloudflare
-- [ ] Loading / error / success states
+- [ ] Lighthouse/Core Web Vitals pass, mobile check
+- [ ] Add more `heroCandidate: true` photos (currently 1 of 25) — and decide if the hero should rotate per visit (needs a few lines of client JS; static build otherwise always shows the first)
 
 ## Later
 - [ ] **Bring back CV** (decide: plain page, PDF, or both). Steps in `CLAUDE.md` → "Hidden until ready"
@@ -63,10 +63,10 @@ Scope for launch 1: photos + request-a-print by email + About. CV and Apps are h
 - [ ] Related photos on the detail page
 - [ ] Self-host Fraunces and IBM Plex Mono instead of loading from Google Fonts
 - [ ] Remove `imageUrl/imageWidth/imageHeight` from the photo schema (all photos are local files now)
-- [ ] Domain registrar decision (Gandi vs INWX) and move off Route 53
 - [ ] Decide whether to archive Shopify product history anywhere
-- [ ] Consider theprintspace creativehub API for automated fulfilment
-- [ ] Drop unused `@astrojs/cloudflare` dependency (adapter is not configured)
+
+## Shelved: print sales
+Not planned in the medium term. If revived, see `CLAUDE.md` → "Print-ordering flow (shelved)": request form + Turnstile + `functions/api/request-print.ts` (Zod, Resend), env vars in Cloudflare. theprintspace creativehub API for fulfilment is a further step beyond that.
 
 ## Known quirks
 - Browserslist warns that caniuse-lite data is old during `pnpm build`; harmless.
