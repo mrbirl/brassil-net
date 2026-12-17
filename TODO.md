@@ -5,8 +5,8 @@ Scope for launch 1: view-only photos + About. No print sales (shelved). CV and A
 
 ## Status (handoff for the next session)
 
-- **2026-12-17:** Photos made view-only (print request removed). `main` auto-deploys to https://brassil-net.pages.dev, which is serving the latest build.
-- **Only blocker to going live is DNS.** brassil.net is registered at Amazon (expires 2027-06-01) with DNS on Route 53, still pointing at Shopify (dead). Email is Google Workspace (MX → `aspmx.l.google.com` etc.) and must survive the move.
+- **2026-12-17: brassil.net is LIVE** on Cloudflare Pages (project `brassil-net`, `main` auto-deploys). DNS moved from Route 53 to Cloudflare (nameservers `brianna`/`denver.ns.cloudflare.com`); Gmail MX records verified and a test email arrived.
+- Domain migration off AWS in progress — see "Domains" below. Registrar is still Amazon for all of them until the transfers complete.
 - Unchecked items below are open; anything needing Cian's input is marked **Cian**.
 
 ## Launch 1: get the site live
@@ -38,19 +38,23 @@ Scope for launch 1: view-only photos + About. No print sales (shelved). CV and A
 ### Review
 - [ ] **Cian:** review https://brassil-net.pages.dev on desktop + phone
 
-### Cloudflare DNS cutover (apex on Pages requires the zone on Cloudflare nameservers)
-- [ ] Cloudflare → add site `brassil.net` (Free plan); let it scan existing records
-- [ ] **Check all 5 Google MX records came across exactly**; compare against a Route 53 zone export for anything else (Google verification, DKIM `google._domainkey`, other subdomains)
-- [ ] Delete the imported Shopify records: apex A `23.227.38.65`, `www` CNAME `shops.myshopify.com`
-- [ ] Pages project → Custom domains → add `brassil.net` and `www.brassil.net`
-- [ ] AWS → Route 53 → Registered domains → brassil.net → set name servers to Cloudflare's two (registrar stays Amazon for now)
-- [ ] Wait for Cloudflare to show the zone active; HTTPS certificate issues automatically
-- [ ] Redirect rule: `www.brassil.net/*` → `https://brassil.net/$1` (301)
-- [ ] Verify: https://brassil.net loads, www redirects, an old `/products/<handle>` URL redirects, **a test email to cian@brassil.net arrives**
+### Cloudflare DNS cutover — done 2026-12-17
+- [x] Zone `brassil.net` on Cloudflare (Free); records copied from Route 53 (5 Google MX, `surftracker` CNAME); Shopify records dropped
+- [x] Pages custom domain `brassil.net` (apex CNAME → `brassil-net.pages.dev`, proxied)
+- [x] `www` is a proxied CNAME + single redirect rule `www.brassil.net/*` → `https://brassil.net/*` (301). It is deliberately *not* a Pages custom domain (the redirect would block its validation)
+- [x] Nameservers switched at AWS; zone active; HTTPS works on apex and www
+- [x] Verified: site, www redirect, `/products/<handle>` redirect, http→https, test email to cian@brassil.net
+
+## Domains (moving off AWS Route 53 → Cloudflare DNS + Cloudflare Registrar)
+Keep: brassil.net, birdleaf.io, clouddock.co, givepact.org, westcoastsurfer.com. Drop: donatesy.com (auto-renew off at AWS, lapses 2027-06-14).
+- [x] Cloudflare zones created with records copied exactly from Route 53; nameservers switched at AWS for all five (2026-12-17)
+- [ ] Confirm givepact.org and birdleaf.io show **active** in Cloudflare (pending at 2026-12-17 ~17:30 UTC; birdleaf.io was already unresolvable on AWS before the move)
+- [ ] **Cian:** transfer each to Cloudflare Registrar — turn off transfer lock at AWS, get the auth code (Transfer out), paste it and pay in Cloudflare dashboard → Domain Registration → Transfer. **Do birdleaf.io first** (AWS auto-renews it before 2027-01-22 at $71 vs $50 at Cloudflare)
+- [ ] After each transfer completes (and ≥1 week after the NS switch): delete its Route 53 hosted zone ($0.50/month each). Also delete the empty donatesy.com zone
+- [ ] Note: a Cloudflare Free zone that never activates is deleted after 28 days
 
 ## After launch (not blocking)
-- [ ] Delete the Route 53 hosted zone once Cloudflare DNS is confirmed working
-- [ ] Domain registrar move (Gandi vs INWX, or Cloudflare Registrar) before the 2027-06-01 renewal
+- [ ] **Cian: revoke the Claude Cloudflare connector's Full access** (granted 2026-12-17 for the DNS/registrar moves) — Cloudflare dashboard → My Profile → Access/Authorized apps, or reconnect with Read only
 - [ ] Add an SPF record for brassil.net (none exists today; `v=spf1 include:_spf.google.com ~all`)
 - [ ] Enable Cloudflare Web Analytics (optional)
 - [ ] Lighthouse/Core Web Vitals pass, mobile check
