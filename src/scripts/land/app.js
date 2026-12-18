@@ -132,23 +132,28 @@ addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.meta
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete keys[{arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[k]||k]});addEventListener('blur',()=>{keys={};hold=null});
 
 /* Mini map: the whole model in a corner, drawn once from the terrain (sea, land) and the road polylines, with the places that
-   have photos (not the workshop or postbox: they crowd Galway, and the tabs reach them). The bike's arrow is redrawn when it moves. Tap near a place to ride there. */
-const MM=$('#mini');let mmBase=null,mmS=1,mmKey='',mmDots=[];
-function miniInit(j){const cw=MM.clientWidth||150,r=Math.min(2,devicePixelRatio||1),w=Math.round(cw*r),h=Math.round(w*L.J.h/L.W);mmS=w/L.W;MM.width=w;MM.height=h;
+   have photos (not the workshop or postbox: they crowd Galway, and the tabs reach them). The bike's arrow is redrawn when it
+   moves. Tap near a place to ride there. The far-off islands are moved for the map only, like a world map folded round Ireland:
+   New York in close on the left, Australia and New Zealand on the right. The arrow hides while the bike is out on the ocean. */
+const MM=$('#mini'),MX0=385,MX1=1440,MOVE=[[138,372,200,466,262],[98,610,218,720,1117],[264,758,342,858,1086]];/* world box x0,z0,x1,z1 → shift east */
+let mmBase=null,mmS=1,mmKey='',mmDots=[];
+const fwd=(x,z)=>{for(const[a,b,c,d,dx]of MOVE)if(x>=a&&x<=c&&z>=b&&z<=d)return[x+dx,z];return x<MX0||x>L.W?null:[x,z]},
+  back=(X,Z)=>{for(const[a,b,c,d,dx]of MOVE)if(X>=a+dx&&X<=c+dx&&Z>=b&&Z<=d)return[X-dx,Z];return X<=L.W?[X,Z]:null};
+function miniInit(j){const cw=MM.clientWidth||150,r=Math.min(2,devicePixelRatio||1),w=Math.round(cw*r),h=Math.round(w*L.J.h/(MX1-MX0));mmS=w/(MX1-MX0);MM.width=w;MM.height=h;
   const c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d'),im=t.createImageData(w,h),d=im.data;
-  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=L.H((x+.5)/mmS,(y+.5)/mmS),i=(y*w+x)*4,land=e>-.05,v=land?Math.min(1,e/14):0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const p=back(MX0+(x+.5)/mmS,(y+.5)/mmS),e=p?L.H(...p):-1,i=(y*w+x)*4,land=e>-.05,v=land?Math.min(1,e/14):0;
     d[i]=land?132+v*60:22;d[i+1]=land?158+v*48:40;d[i+2]=land?118+v*58:48;d[i+3]=255}
   t.putImageData(im,0,0);t.lineJoin=t.lineCap='round';t.strokeStyle='#fbfaf5cc';t.lineWidth=Math.max(1,r*.9);t.beginPath();
-  for(const[, ,pts]of j.roads){t.moveTo(pts[0]*mmS,pts[1]*mmS);for(let i=2;i<pts.length;i+=2)t.lineTo(pts[i]*mmS,pts[i+1]*mmS)}t.stroke();
-  mmDots=[];PLACES.forEach((p,k)=>{const i=SHOTS.findIndex(s=>s.k==k);if(i<0)return;const[x,z]=L.px(...p.at);mmDots.push({x,z,k,i,c:'#c8202c'})});
+  for(const[, ,pts]of j.roads)for(let i=0;i<pts.length;i+=2){const q=fwd(pts[i],pts[i+1]);if(!q)continue;const X=(q[0]-MX0)*mmS,Y=q[1]*mmS;i?t.lineTo(X,Y):t.moveTo(X,Y)}t.stroke();
+  mmDots=[];PLACES.forEach((p,k)=>{const i=SHOTS.findIndex(s=>s.k==k),q=fwd(...L.px(...p.at));if(i<0||!q)return;mmDots.push({x:q[0],z:q[1],k,i,c:'#c8202c'})});
   mmBase=c;MM.hidden=false;mmKey='';miniDraw()}
 function miniDraw(){if(!mmBase)return;const here=sel>=0?SHOTS[sel].k:-1,key=[Math.round(B.x),Math.round(B.z),Math.round(B.h*8),here].join();if(key==mmKey)return;mmKey=key;
-  const t=MM.getContext('2d'),r=MM.width/(MM.clientWidth||1);t.drawImage(mmBase,0,0);
-  for(const o of mmDots){const on=o.k==here;t.beginPath();t.arc(o.x*mmS,o.z*mmS,(on?4.2:3)*r,0,7);t.fillStyle=o.c;t.fill();t.lineWidth=(on?2:1.2)*r;t.strokeStyle='#fbfaf5';t.stroke()}
-  const[dx,dz]=dir(B.h),x=B.x*mmS,y=B.z*mmS,a=7*r,b=3.6*r;t.beginPath();t.moveTo(x+dx*a,y+dz*a);t.lineTo(x-dx*b-dz*b,y-dz*b+dx*b);t.lineTo(x-dx*b*.3,y-dz*b*.3);t.lineTo(x-dx*b+dz*b,y-dz*b-dx*b);t.closePath();
+  const t=MM.getContext('2d'),r=MM.width/(MM.clientWidth||1),P=(x,z)=>[(x-MX0)*mmS,z*mmS];t.drawImage(mmBase,0,0);
+  for(const o of mmDots){const on=o.k==here,[x,y]=P(o.x,o.z);t.beginPath();t.arc(x,y,(on?4.2:3)*r,0,7);t.fillStyle=o.c;t.fill();t.lineWidth=(on?2:1.2)*r;t.strokeStyle='#fbfaf5';t.stroke()}
+  const q=fwd(B.x,B.z);if(!q)return;const[dx,dz]=dir(B.h),[x,y]=P(...q),a=7*r,b=3.6*r;t.beginPath();t.moveTo(x+dx*a,y+dz*a);t.lineTo(x-dx*b-dz*b,y-dz*b+dx*b);t.lineTo(x-dx*b*.3,y-dz*b*.3);t.lineTo(x-dx*b+dz*b,y-dz*b-dx*b);t.closePath();
   t.fillStyle='#fbfaf5';t.fill();t.lineWidth=1.4*r;t.strokeStyle='#14171a';t.stroke()}
-MM.onclick=e=>{const b=MM.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*L.W,z=(e.clientY-b.top)/b.height*L.J.h;let best=null,bd=(22/b.width*L.W)**2;
-  for(const o of mmDots){const d=(o.x-x)**2+(o.z-z)**2;if(d<bd){bd=d;best=o}}if(!best)return;if(sel<0||SHOTS[sel].k!=best.k)pick(best.i)};
+MM.onclick=e=>{const b=MM.getBoundingClientRect(),k=(MX1-MX0)/b.width,x=MX0+(e.clientX-b.left)*k,z=(e.clientY-b.top)*k;let best=null,bd=(22*k)**2;
+  for(const o of mmDots){const d=(o.x-x)**2+(o.z-z)**2;if(d<bd){bd=d;best=o}}if(best&&(sel<0||SHOTS[sel].k!=best.k))pick(best.i)};
 function home(){sel=-1;spot=null;tab='photos';mark('',true);label();path=null;mode='free';hold=null;B.v=0;leaving=true;fade(goHome)}
 $('#home').onclick=home;
 let leaving=false;function goHome(){leaving=false;[B.x,B.z]=nodes.home;B.h=270*D;B.v=0;B.boat=0;B.lean=0;B.y=L.H(B.x,B.z);mode='home';snap=true}

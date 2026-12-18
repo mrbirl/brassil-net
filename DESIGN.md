@@ -52,7 +52,7 @@ The one recurring component. Cast-iron Irish fingerpost style: `sign` face, 2.5p
 
 ## Layout and motion
 
-- Map: full viewport, no scrolling. Header top (name left; Sound / Night / All photos right), mini map under it on the right (the whole model, photo places as `signal` dots, the bike as an arrow; tap a dot to ride there), dashboard bottom (sign, tabs, photo strip). Everything else is the scene.
+- Map: full viewport, no scrolling. Header top (name left; Sound / Night / All photos right), mini map under it on the right (the whole model, photo places as `signal` dots, the bike as an arrow; tap a dot to ride there. New York's island is drawn just left of Ireland and Australia and New Zealand to its right, like a world map folded round Ireland; the 3D world is unchanged), dashboard bottom (sign, tabs, photo strip). Everything else is the scene.
 - Interior pages: max width 1300px; 18px side padding on phones, 32px from 800px.
 - Photo grids are justified rows: flex items with `flex-grow` set to the photo's aspect ratio (see `/photos`). No cropping beyond the row height.
 - Tap targets at least 44px.
