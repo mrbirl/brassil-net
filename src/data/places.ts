@@ -72,6 +72,6 @@ export const PAD: [number, number] = [53.2, -8.765];
  * bike stops. eye: camera [back, up, look height].
  */
 export const SPOTS = [
-  { id: 'apps', en: 'Apps', ga: 'Aipeanna', at: [53.2902, -8.977], look: 120, dist: 7.5, eye: [6, 3.6, 1.9], href: '/apps/' },
+  { id: 'apps', en: 'Apps', ga: 'Aipeanna', at: [53.2902, -8.977], look: 120, dist: 4.6, eye: [4.2, 2.4, 1.2], href: '/apps/' },
   { id: 'contact', en: 'Contact', ga: 'Teagmháil', home: [-1.3, -4.3], look: 315, dist: 3.4, eye: [5.2, 2.6, 0.9], side: -0.55 },
 ] as Array<Record<string, any>>;

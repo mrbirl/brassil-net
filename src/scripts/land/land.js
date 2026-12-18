@@ -1,7 +1,7 @@
 // The ground: real coast and heights from assets/land.png, coloured by where in Ireland it is, built in tiles around the bike.
 import * as T from 'three';
 import {Kit,D,clamp,lerp,ss,rgb,rng} from './kit.js';
-import {cottage} from './models.js';
+import {cottage,home} from './models.js';
 export const UP=.0064;// model units per metre: about three times life, as a model maker would
 export const U={uLand:{value:null},uRoad:{value:null},uEye:{value:new T.Vector3()},uBend:{value:.0019},uNight:{value:0},uLamp:{value:new T.Vector4(0,0,0,0)},uLampD:{value:new T.Vector2(0,1)},uT:{value:0},uSize:{value:new T.Vector2(1,1)},uFogC:{value:new T.Color()},uGlowC:{value:new T.Color()},uSunD:{value:new T.Vector3(0,1,0)}};
 export let J,W,Hh,Y,SD,RD;
@@ -72,7 +72,8 @@ function dress(cx,cz){const k=new Kit(),r=rng(cx*7919+cz*104729+1);let homes=0;
     const y=H(x,z),m=y/UP,[la,lo]=geo(x,z),R=region(la,lo),st=Math.abs(H(x+1,z)-H(x-1,z))+Math.abs(H(x,z+1)-H(x,z-1));
     if(R=='ny')continue;if(R=='au'){if(q<.10)k.put('ball','7d8f55',x,y+.55,z,.9,.6,.9,a).put('cyl','c9b89a',x,y+.2,z,.09,.7,.09);else if(q<.14)k.put('ico','b5633a',x,y+.1,z,.6+s,.5+s*.6,.7,a);continue}
     const b=R=='ie'?boggy(la,lo,m):ss(60,200,m),u=R=='ie'?burren(la,lo):0;
-    if(rd>.66&&rd<1.25&&q<.30&&homes<9&&st<.45&&m<130&&R=='ie'){homes++;cottage(k,x,y,z,a,s<.8?'f6f3ea':s<.9?'f0d9a8':'d8e4e4',1.7+s*.5,.72,.92,s<.35?'b99a5e':'565c64');if(s>.5)k.put('box','e9e4d6',x+Math.cos(a)*1.8,y+.2,z-Math.sin(a)*1.8,.9,.6,.7,a).put('roof','7d3b30',x+Math.cos(a)*1.8,y+.5,z-Math.sin(a)*1.8,1,.3,.8,a);continue}
+    if(rd>.66&&rd<1.25&&q<.30&&homes<9&&st<.45&&m<130&&R=='ie'){homes++;/* cottages, bungalows and new builds; around Galway the newer ones win out */let v=hash(x*3.7,z*2.3);if(Math.hypot((la-53.275)*111,(lo+9.05)*67)<14)v=.35+v*.65;
+    if(!home(k,x,y,z,a,s,v)){cottage(k,x,y,z,a,s<.8?'f6f3ea':s<.9?'f0d9a8':'d8e4e4',1.7+s*.5,.72,.92,s<.35?'b99a5e':'565c64');if(s>.5)k.put('box','e9e4d6',x+Math.cos(a)*1.8,y+.2,z-Math.sin(a)*1.8,.9,.6,.7,a).put('roof','7d3b30',x+Math.cos(a)*1.8,y+.5,z-Math.sin(a)*1.8,1,.3,.8,a)}continue}
     if(u>.3){if(q<.30)k.put('ico',s<.5?'b4b3a6':'a5a497',x,y+.05,z,.4+s*.8,.25+s*.5,.5+s*.4,a);else if(q<.34)k.put('cone',s<.5?'5d7d45':'6b8a4a',x,y+.4,z,.6,.9,.6,a);continue}
     if(b<.45&&m<150){if(q<.21){const h=.8+s*.7;k.put('cyl','6b553f',x,y+.2,z,.1,.5,.1).put(s<.55?'ball':'ico',s<.3?'5f8a43':s<.6?'6f9a48':'557c45',x+.1,y+.35+h*.45,z,h*.95,h*.85,h*.9,a,0,.2)}else if(q<.29)k.put('ico','d9b62e',x,y+.14,z,.55,.42,.5,a);else if(q<.40)sheep(k,x,y,z,a,s)}
     else if(m<430){if(q<.10)sheep(k,x,y,z,a,s);else if(q<.24)k.put('ico',s<.6?'97907f':'847d70',x,y+.02,z,.35+s*.9,.3+s*.5,.5+s*.3,a);else if(q<.32)k.put('ico',s<.5?'c9a233':'8a7a3e',x,y+.1,z,.5,.35,.5,a);else if(q<.335&&m<90&&st<.3){for(let t=0;t<4;t++)k.put('cone','47392c',x+t*.45,y+.16,z+((t*7)%3)*.14,.34,.42,.34,a)}}}

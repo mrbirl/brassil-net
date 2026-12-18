@@ -52,12 +52,21 @@ The one recurring component. Cast-iron Irish fingerpost style: `sign` face, 2.5p
 
 ## Layout and motion
 
-- Map: full viewport, no scrolling. Header top (name left; Sound / Night / All photos right), dashboard bottom (sign, tabs, photo strip). Everything else is the scene.
+- Map: full viewport, no scrolling. Header top (name left; Sound / Night / All photos right), mini map under it on the right (the whole model, photo places as `signal` dots, the bike as an arrow; tap a dot to ride there), dashboard bottom (sign, tabs, photo strip). Everything else is the scene.
 - Interior pages: max width 1300px; 18px side padding on phones, 32px from 800px.
 - Photo grids are justified rows: flex items with `flex-grow` set to the photo's aspect ratio (see `/photos`). No cropping beyond the row height.
 - Tap targets at least 44px.
 - Respect `prefers-reduced-motion`: the map jumps instead of riding, and transitions are off.
 - No fade-in animations that start content at opacity 0: if the animation never runs, the page stays invisible.
+
+## The model's buildings
+
+All in `src/scripts/land/models.js`, built from boxes and roofs in the toon material.
+- Countryside: mostly whitewashed cottages, with 1970s bungalows (hipped roof, picture windows, porch), black-roofed self-builds (glazed gable, larch wing) and the odd flat-roofed box. Around Galway the newer ones win out (`home()` and its caller in `land.js`).
+- Towns sit on road junctions, so put buildings either side of the street, never on it. Check with an overhead view before committing (in dev, `__map.go(x, z, heading)` and `window.__cam = {back, up, ahead, look, shift, blur}` in the console).
+- Galway: coloured terraces facing each other across the street east of the junction, the cathedral between the Salthill and Connemara roads, flats and newer houses to the north and west. Keep the area between the town and the workshop low: the workshop's camera looks across it.
+- Dublin (the road's end in the east): a red-brick Georgian street, the Spire and the Poolbeg chimneys.
+- The workshop is drawn big and scaled by `SHED` in `app.js` to cottage size; its camera (`dist`, `eye` in `places.ts`) is set to match.
 
 ## Photography rules
 

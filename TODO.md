@@ -96,6 +96,8 @@ Keep: brassil.net, birdleaf.io, clouddock.co, givepact.org, westcoastsurfer.com.
 ## Ideas (the map leaves room for these)
 - [ ] **Apps area, a completely different design**: the workshop on the map and `/apps` are placeholders (closed). Free to redesign both when there are apps to show
 - [ ] More fun additions on the map (Cian to pick): e.g. more places as photos are added, weather or season, sounds per place
+- [x] Mini map, modern houses (more around Galway), Galway re-laid as a street, Dublin (Georgian street, Spire, Poolbeg), workshop scaled to cottage size (branch `map-additions`, 2026-12-18)
+- [ ] **Cian:** try the `map-additions` preview on phone, then merge
 
 ## Shelved: print sales
 Not planned in the medium term. If revived, see `CLAUDE.md` → "Print-ordering flow (shelved)": request form + Turnstile + `functions/api/request-print.ts` (Zod, Cloudflare Email Service), env vars in Cloudflare. theprintspace creativehub API for fulfilment is a further step beyond that.

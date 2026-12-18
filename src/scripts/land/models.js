@@ -41,9 +41,51 @@ export function hooker(mat){const k=new Kit(),B='17181a',n=14,L=3.1,sec=[];
 const house=(k,x,y,z,a,c,w=2,h=.85,d=1,r='5b6068')=>{const C=Math.cos(a),Sn=Math.sin(a),at=(u,v)=>[x+u*C+v*Sn,z-u*Sn+v*C];k.put('box',c,x,y+h/2-.3,z,w,h+.6,d,a).put('roof',r,x,y+h,z,w*1.06,.55,d*1.16,a);for(const s of[-1,1]){const[p,q]=at(s*w*.42,0);k.put('box',c,p,y+h+.5,q,.2,.42,.26,a)}
   let[p,q]=at(0,d*.505);k.put('box',['b3262e','1f5fa0','2f7d4a','d08a1e'][Math.abs(Math.round(x*7+z*3))%4],p,y+.27,q,.24,.54,.03,a);for(const s of[-.28,.28]){[p,q]=at(w*s,d*.505);k.put('box','ffe9b0',p,y+.45,q,.26,.26,.03,a,0,0,1)}};
 export const cottage=house;
+
+/* Modern Ireland, for variety beside the cottages: the 1970s bungalow (render, hipped roof, picture windows,
+   porch), the new self-build (black zinc roof, glazed gable, larch wing) and the flat-roofed box. */
+const tri2=(k,c,A,B,C)=>k.tri(c,A,B,C).tri(c,A,C,B);
+const hip=(k,c,x,y,z,a,w,d,h)=>{const C=Math.cos(a),S=Math.sin(a),P=(u,yy,v)=>[x+u*C+v*S,yy,z-u*S+v*C],r=Math.max(0,w/2-d/2),
+  A=P(-w/2,y,-d/2),B=P(w/2,y,-d/2),E=P(w/2,y,d/2),F=P(-w/2,y,d/2),R1=P(-r,y+h,0),R2=P(r,y+h,0);
+  tri2(k,c,A,R1,R2);tri2(k,c,A,R2,B);tri2(k,c,B,R2,E);tri2(k,c,E,R2,R1);tri2(k,c,E,R1,F);tri2(k,c,F,R1,A)};
+const doorC=(x,z)=>['b3262e','1f5fa0','2f7d4a','d08a1e','2b2f33'][Math.abs(Math.round(x*7+z*3))%5];
+const LIT='ffe9b0',GLASS='9fb4bf',ZINC='2c3034',LARCH='a46e3c';
+export function bungalow(k,x,y,z,a,s=.5){const C=Math.cos(a),S=Math.sin(a),at=(u,v)=>[x+u*C+v*S,z-u*S+v*C],w=2.3+s*.5,h=.6,d=1.15,
+  wall=['f1ede2','e9e3d3','f5f2ea','e3d9c2','dfe3e0'][Math.floor(s*5)%5],roof=['6b4a3a','4f5358','7a5a48','3f4448'][Math.floor(s*13)%4];
+  k.put('box',wall,x,y+h/2-.3,z,w,h+.6,d,a);hip(k,roof,x,y+h,z,a,w*1.08,d*1.18,.5);
+  let[p,q]=at(w*.12,0);k.put('box',wall,p,y+h+.38,q,.22,.5,.24,a);
+  [p,q]=at(-w*.08,d*.5+.16);k.put('box',wall,p,y+.18,q,.5,.6,.34,a).put('box',roof,p,y+.5,q,.58,.05,.42,a);
+  [p,q]=at(-w*.08,d*.5+.335);k.put('box',doorC(x,z),p,y+.12,q,.22,.4,.02,a);
+  for(const u of[-.33,.3]){[p,q]=at(w*u,d*.505);k.put('box',LIT,p,y+.32,q,.55,.3,.03,a,0,0,1)}}
+export function selfbuild(k,x,y,z,a,s=.5){const C=Math.cos(a),S=Math.sin(a),at=(u,v)=>[x+u*C+v*S,z-u*S+v*C],w=2,h=.85,d=1.05,wall=s<.5?'f3f2ee':'e4e1da';
+  k.put('box',wall,x,y+h/2-.3,z,w,h+.6,d,a).put('roof',ZINC,x,y+h,z,w*1.02,.85,d*1.08,a);
+  let[p,q]=at(w*.505,0);k.put('box','cfe3ea',p,y+h*.47,q,.03,h*.85,d*.62,a,0,0,.7);
+  [p,q]=at(-w*.5-.42,.08);k.put('box',LARCH,p,y+.15,q,.84,.9,.9,a).put('box',ZINC,p,y+.63,q,.92,.06,.98,a);
+  [p,q]=at(-w*.12,d*.505);k.put('box',LIT,p,y+.36,q,.75,.42,.03,a,0,0,1);
+  [p,q]=at(w*.3,d*.505);k.put('box','2b2f33',p,y+.16,q,.24,.46,.03,a)}
+export function boxhouse(k,x,y,z,a,s=.5){const C=Math.cos(a),S=Math.sin(a),at=(u,v)=>[x+u*C+v*S,z-u*S+v*C],up=s<.5?'3a3e42':'f2f1ec';
+  k.put('box','f2f1ec',x,y-.025,z,2.3,1.15,1.2,a);let[p,q]=at(.35,-.05);k.put('box',up,p,y+.8,q,1.4,.5,1.05,a).put('box',ZINC,p,y+1.07,q,1.46,.05,1.11,a);
+  [p,q]=at(-.2,.605);k.put('box',LIT,p,y+.28,q,1.3,.24,.03,a,0,0,1);[p,q]=at(.35,.5);k.put('box',GLASS,p,y+.82,q,.95,.22,.03,a);
+  [p,q]=at(-.85,.605);k.put('box','2b2f33',p,y+.16,q,.24,.46,.03,a)}
+/* one house for a spot by the road: mostly cottages, some bungalows, a few new builds */
+export function home(k,x,y,z,a,s,v){if(v<.45)return false;if(v<.8)bungalow(k,x,y,z,a,s);else if(v<.92)selfbuild(k,x,y,z,a,s);else boxhouse(k,x,y,z,a,s);return true}
 export const MARKS={
- town(k,H,x,z,r){const c=['e8b04a','c8433a','3f7fb0','e9e2d0','5d9b6a','d98aa0','7d5fa0','e9e2d0','d9743a'];for(let i=0;i<9;i++)house(k,x+i*1.15-4,Math.max(H(x+i*1.15-4,z),.1),z+Math.sin(i)*.12,0,c[i],1.12,1.15+(i*7%4)*.2,1)
-   ;k.put('box','cfc6b2',x+2,H(x+2,z-3)+1,z-3,2.4,2,1.6).put('drum','7fb3a0',x+2,H(x+2,z-3)+2.5,z-3,1.1,1.1,1.1).put('ball','7fb3a0',x+2,H(x+2,z-3)+3.1,z-3,1.15,1.1,1.15)},
+ town(k,H,x,z,r){/* Galway. The town node is the junction: the street runs east (terraces face each other across it), Salthill
+   and Connemara roads split off west, the Tuam road leaves north-east and the workshop sits beyond it. Keep east of the
+   junction low: the workshop's camera looks across it. */const c=['e8b04a','c8433a','3f7fb0','e9e2d0','5d9b6a','d98aa0','7d5fa0','d9743a'],Y=(u,v)=>Math.max(H(u,v),.1);
+  for(let i=0;i<4;i++){const u=x+1.7+i*1.2;house(k,u,Y(u,z-1.45),z-1.45,0,c[i],1.12,1.15+(i*7%4)*.2,1)}
+  for(let i=0;i<4;i++){const u=x+1.3+i*1.2;house(k,u,Y(u,z+1.4),z+1.4,Math.PI,c[i+4],1.12,1.15+((i+2)*7%4)*.2,1)}
+  const cx=x-4.6,cz=z-.9,cy=H(cx,cz);k.put('box','cfc6b2',cx,cy+1,cz,2.4,2,1.6).put('drum','7fb3a0',cx,cy+2.5,cz,1.1,1.1,1.1).put('ball','7fb3a0',cx,cy+3.1,cz,1.15,1.1,1.15);
+  MARKS.flats(k,H,x,z-4.9,0);selfbuild(k,x+7.5,Y(x+7.5,z-12),z-12,.2,.3);boxhouse(k,x-9.6,Y(x-9.6,z-3.4),z-3.4,-.4,.7);bungalow(k,x-11,Y(x-11,z-.6),z-.6,-1.3,.4)},
+ flats(k,H,x,z,a=0){const C=Math.cos(a),S=Math.sin(a),at=(u,v)=>[x+u*C+v*S,z-u*S+v*C],y=Math.max(H(x,z),.1),w=3.4,h=1.9,d=1.3;
+  k.put('box','e9e7e1',x,y+h/2-.3,z,w,h+.6,d,a).put('box','3a3e42',x,y+h+.04,z,w+.06,.08,d+.06,a);
+  for(let f=0;f<3;f++){if(f){const[p,q]=at(0,d*.5+.12);k.put('box','c9ccce',p,y+f*.58,q,w*.92,.04,.24,a)}for(let i=0;i<5;i++){const[p,q]=at((i-2)*.64,d*.505),on=(f*3+i)%4!=1;k.put('box',on?LIT:GLASS,p,y+.3+f*.58,q,.38,.28,.03,a,0,0,on?1:0)}}},
+ /* Dublin: a Georgian terrace with its coloured doors, the Spire, and Poolbeg's two chimneys out by the bay */
+ dublin(k,H,x,z){/* the node is the road's end; the street runs west from it, the bay is east */const Y=(u,v)=>Math.max(H(u,v),.1),brick=['a4513b','9a4a36','ad5a42'];
+  for(let i=0;i<5;i++){const u=x-5+i*1.06;house(k,u,Y(u,z-1.5),z-1.5,0,brick[i%3],1.02,1.45,1.1,'4a4e54')}
+  for(let i=0;i<4;i++){const u=x-4.5+i*1.06;house(k,u,Y(u,z+1.5),z+1.5,Math.PI,brick[(i+1)%3],1.02,1.45,1.1,'4a4e54')}
+  k.put('cone','c9ced2',x+1.4,Y(x+1.4,z)+3.1,z,.16,6.4,.16).put('drum','9aa0a4',x+1.4,Y(x+1.4,z)+.05,z,.6,.2,.6);
+  for(const[u,v]of[[x+7,z+1.6],[x+8,z+2.2]]){const y=Math.max(H(u,v),0);for(let b=0;b<6;b++){const r=.44-b*.025;k.put('cyl',b%2?'f3f1ea':'c8433a',u,y+.55+b*1.1,v,r,1.1,r)}}},
  tower(k,x,z,a=0){const at=(u,v)=>[x+u*Math.cos(a)+v*Math.sin(a),z-u*Math.sin(a)+v*Math.cos(a)],c='f0e3bd',b=(u,y,v,w,h,d,cc=c)=>{const[p,q]=at(u,v);k.put('box',cc,p,y,q,w,h,d,a)};b(0,1,0,.5,2.4,.8);b(-.75,2.0,0,1.1,.1,.7);b(-.6,1.15,0,.8,.1,.7);for(let i=0;i<8;i++)b(.35+i*.17,1.95-i*.22,0,.2,.1,.6);b(.8,.02,0,3,.3,1.3,'b9b09a')},
  dolmen(k,H,x,z){const y=H(x,z),c='b9b7ab';k.put('box',c,x-.5,y+.4,z,.2,1,.9,.2).put('box',c,x+.5,y+.4,z,.2,1,.9,-.1).put('box','c6c4b8',x,y+1.02,z,1.9,.2,1.5,.25,.06,.10)},
  goat(k,H,x,z,a,c='e9dfcc'){const y=H(x,z),C=Math.cos(a),Sn=Math.sin(a),at=(u,v)=>[x+u*C+v*Sn,z-u*Sn+v*C],b=(s,u,yy,v,w,h,d,cc,rz=0)=>{const[p,q]=at(u,v);k.put(s,cc,p,y+yy,q,w,h,d,a,0,rz)};b('box',0,.52,0,.75,.36,.32,c);for(const i of[-.27,.27])for(const j of[-.1,.1])b('box',i,.18,j,.08,.4,.08,'3a3028');b('box',.46,.82,0,.30,.22,.18,c,-.3);b('box',.34,.68,0,.2,.34,.2,c,-.4);b('box',.52,.64,0,.06,.2,.06,c);for(const j of[-.08,.08]){b('box',.36,1.06,j,.06,.34,.05,'6b5a45',.5);b('box',.20,1.24,j*1.8,.26,.06,.05,'6b5a45',.5)}},

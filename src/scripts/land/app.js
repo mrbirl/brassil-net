@@ -130,6 +130,25 @@ const ray=new T.Raycaster(),aim=e=>ray.setFromCamera(new T.Vector2(e.clientX/inn
 function tap(e){aim(e);if(spot){tapSpot(e);return}const s=stands[SHOTS[sel]?.k];if(!s)return;const h=ray.intersectObjects(s.items.map(i=>i.q))[0];if(h){const i=SHOTS.findIndex(x=>x.k==s.k&&x.n==h.object.userData);pick(i)}}
 addEventListener('keydown',e=>{if(document.querySelector('dialog[open]')||e.metaKey||e.ctrlKey)return;const k=e.key.toLowerCase();if(/^(arrow(up|down|left|right)|[wasd])$/.test(k)){if(mode=='park'&&(k=='arrowleft'||k=='arrowright')){step(k=='arrowright'?1:-1);e.preventDefault();return}keys[{arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[k]||k]=1;e.preventDefault()}else if(k=='enter'&&e.target==document.body&&mode=='park'){if(spot=='apps')enter();else if(sel>=0)open(sel)}});
 addEventListener('keyup',e=>{const k=e.key.toLowerCase();delete keys[{arrowup:'w',arrowdown:'s',arrowleft:'a',arrowright:'d'}[k]||k]});addEventListener('blur',()=>{keys={};hold=null});
+
+/* Mini map: the whole model in a corner, drawn once from the terrain (sea, land) and the road polylines, with the places that
+   have photos (not the workshop or postbox: they crowd Galway, and the tabs reach them). The bike's arrow is redrawn when it moves. Tap near a place to ride there. */
+const MM=$('#mini');let mmBase=null,mmS=1,mmKey='',mmDots=[];
+function miniInit(j){const cw=MM.clientWidth||150,r=Math.min(2,devicePixelRatio||1),w=Math.round(cw*r),h=Math.round(w*L.J.h/L.W);mmS=w/L.W;MM.width=w;MM.height=h;
+  const c=document.createElement('canvas');c.width=w;c.height=h;const t=c.getContext('2d'),im=t.createImageData(w,h),d=im.data;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){const e=L.H((x+.5)/mmS,(y+.5)/mmS),i=(y*w+x)*4,land=e>-.05,v=land?Math.min(1,e/14):0;
+    d[i]=land?132+v*60:22;d[i+1]=land?158+v*48:40;d[i+2]=land?118+v*58:48;d[i+3]=255}
+  t.putImageData(im,0,0);t.lineJoin=t.lineCap='round';t.strokeStyle='#fbfaf5cc';t.lineWidth=Math.max(1,r*.9);t.beginPath();
+  for(const[, ,pts]of j.roads){t.moveTo(pts[0]*mmS,pts[1]*mmS);for(let i=2;i<pts.length;i+=2)t.lineTo(pts[i]*mmS,pts[i+1]*mmS)}t.stroke();
+  mmDots=[];PLACES.forEach((p,k)=>{const i=SHOTS.findIndex(s=>s.k==k);if(i<0)return;const[x,z]=L.px(...p.at);mmDots.push({x,z,k,i,c:'#c8202c'})});
+  mmBase=c;MM.hidden=false;mmKey='';miniDraw()}
+function miniDraw(){if(!mmBase)return;const here=sel>=0?SHOTS[sel].k:-1,key=[Math.round(B.x),Math.round(B.z),Math.round(B.h*8),here].join();if(key==mmKey)return;mmKey=key;
+  const t=MM.getContext('2d'),r=MM.width/(MM.clientWidth||1);t.drawImage(mmBase,0,0);
+  for(const o of mmDots){const on=o.k==here;t.beginPath();t.arc(o.x*mmS,o.z*mmS,(on?4.2:3)*r,0,7);t.fillStyle=o.c;t.fill();t.lineWidth=(on?2:1.2)*r;t.strokeStyle='#fbfaf5';t.stroke()}
+  const[dx,dz]=dir(B.h),x=B.x*mmS,y=B.z*mmS,a=7*r,b=3.6*r;t.beginPath();t.moveTo(x+dx*a,y+dz*a);t.lineTo(x-dx*b-dz*b,y-dz*b+dx*b);t.lineTo(x-dx*b*.3,y-dz*b*.3);t.lineTo(x-dx*b+dz*b,y-dz*b-dx*b);t.closePath();
+  t.fillStyle='#fbfaf5';t.fill();t.lineWidth=1.4*r;t.strokeStyle='#14171a';t.stroke()}
+MM.onclick=e=>{const b=MM.getBoundingClientRect(),x=(e.clientX-b.left)/b.width*L.W,z=(e.clientY-b.top)/b.height*L.J.h;let best=null,bd=(22/b.width*L.W)**2;
+  for(const o of mmDots){const d=(o.x-x)**2+(o.z-z)**2;if(d<bd){bd=d;best=o}}if(!best)return;if(sel<0||SHOTS[sel].k!=best.k)pick(best.i)};
 function home(){sel=-1;spot=null;tab='photos';mark('',true);label();path=null;mode='free';hold=null;B.v=0;leaving=true;fade(goHome)}
 $('#home').onclick=home;
 let leaving=false;function goHome(){leaving=false;[B.x,B.z]=nodes.home;B.h=270*D;B.v=0;B.boat=0;B.lean=0;B.y=L.H(B.x,B.z);mode='home';snap=true}
@@ -144,7 +163,7 @@ let ac,eng,eg,wind,wg;$('#snd').onclick=e=>{const b=e.currentTarget,on=b.getAttr
 let rider,boat,flukes=[],stones=[],dust,port=true,gulls,post3;
 const puffs=Array.from({length:40},()=>({l:0,x:0,y:0,z:0,vx:0,vz:0,s:1}));let pi=0;
 function furnish(letters){const bkt=new Map(),K=(x,z)=>{const k=Math.floor(x/70)+','+Math.floor(z/70);if(!bkt.has(k))bkt.set(k,new Kit());return bkt.get(k)},by=id=>PLACES.find(p=>p.id==id).xz,off=(id,b,r)=>{const p=PLACES.find(p=>p.id==id),a=(p.look+b)*D;return[p.xz[0]+Math.sin(a)*r,p.xz[1]-Math.cos(a)*r,a]},M=MARKS,H=L.H;
-  PLACES.forEach(p=>L.keepClear(...p.xz,ringR(p)+3.2));let[x,z]=L.px(53.277,-9.045);M.town(K(x,z),H,x,z);L.keepClear(x,z,7);[x,z]=off('galwaybay',62,9);M.tower(K(x,z),x,z,.6);
+  PLACES.forEach(p=>L.keepClear(...p.xz,ringR(p)+3.2));let[x,z]=L.px(53.277,-9.045);M.town(K(x,z),H,x,z);L.keepClear(x,z,11);[x,z]=nodes.dublin;M.dublin(K(x,z),H,x,z);L.keepClear(x,z,9);[x,z]=off('galwaybay',62,9);M.tower(K(x,z),x,z,.6);
   [x,z]=off('burren',128,5);M.dolmen(K(x,z),H,x,z);for(const[b,r]of[[100,5],[-105,5.4],[-122,6.6],[86,9]]){const[u,v,a]=off('burren',b,r);M.goat(K(u,v),H,u,v,a+b,b<-110?'6a5a4a':'e9dfcc')}
   [x,z]=off('ballyconneely',62,8);M.plane(K(x,z),H,x,z);[x,z]=L.px(53.826,-9.990);M.light(K(x,z),H,x,z);L.keepClear(x,z,4);[x,z]=L.px(53.7596,-9.6586);M.chapel(K(x,z),H,x,z);L.keepClear(x,z,4);
   [x,z]=off('carrowniskey',-72,7);M.camp(K(x,z),H,x,z);[x,z]=off('dunluce',58,9);M.castle(K(x,z),H,x,z);[x,z]=L.px(51.771,-10.541);M.spikes(K(x,z),x,z);
@@ -159,9 +178,10 @@ function furnish(letters){const bkt=new Map(),K=(x,z)=>{const k=Math.floor(x/70)
   stones=new T.InstancedMesh(og,L.toon,5200);stones.castShadow=stones.receiveShadow=true;stones.frustumCulled=false;scene.add(stones);
   dust=new T.InstancedMesh(sg,L.toon,puffs.length);dust.frustumCulled=false;scene.add(dust);
   const w=new Kit();w.tri('f4f4f0',[0,0,.16],[.7,.12,-.06],[0,0,-.16]).tri('8b9096',[.7,.12,-.06],[1.15,.05,-.2],[.45,.08,-.16]).tri('f4f4f0',[0,0,-.16],[.7,.12,-.06],[0,0,.16]).tri('8b9096',[1.15,.05,-.2],[.7,.12,-.06],[.45,.08,-.16]);const wg=w.geo();gulls=[];for(let i=0;i<9;i++){const g=new T.Group(),a=new T.Mesh(wg,L.toon),b=new T.Mesh(wg,L.toon);b.scale.x=-1;const t=new Kit().put('ball','fafaf6',0,0,0,.2,.18,.7).geo();g.add(a,b,new T.Mesh(t,L.toon));g.traverse(o=>{o.frustumCulled=false;o.castShadow=true});g.userData={a,b,r:rng(i+4)()};scene.add(g);gulls.push(g)}
-  for(const q of SPOTS){const m=q.id=='apps'?workshop(L.toon,$('#enter').dataset.closed==null):postbox(L.toon),y=L.H(...q.xz);m.position.set(q.xz[0],Math.max(y,0)-.05,q.xz[1]);m.rotation.y=-q.th;if(q.id=='apps'){m.add(board())}m.traverse(o=>o.userData.spot=q.id);scene.add(m);spotMesh.push(m);L.keepClear(...q.xz,q.id=='apps'?6:2.5);L.keepClear(...q.node,2)}
+  for(const q of SPOTS){const m=q.id=='apps'?workshop(L.toon,$('#enter').dataset.closed==null):postbox(L.toon),y=L.H(...q.xz);m.position.set(q.xz[0],Math.max(y,0)-.05,q.xz[1]);m.rotation.y=-q.th;if(q.id=='apps'){m.add(board());m.scale.setScalar(SHED)}m.traverse(o=>o.userData.spot=q.id);scene.add(m);spotMesh.push(m);L.keepClear(...q.xz,q.id=='apps'?6*SHED:2.5);L.keepClear(...q.node,2)}
   name(letters);post3=finger()}
-const spotMesh=[];
+/* the workshop is modelled big; this brings it in line with the cottages (SPOTS.apps dist/eye in places.ts match it) */
+const SHED=.6,spotMesh=[];
 function board(){const c=document.createElement('canvas');c.width=512;c.height=144;const t=c.getContext('2d');t.fillStyle='#e9e2d0';t.fillRect(0,0,512,144);t.fillStyle='#1d2023';t.font='800 104px Shoulders,Impact,sans-serif';t.textAlign='center';t.textBaseline='middle';t.fillText('APPS',256,80);const x=new T.CanvasTexture(c);x.anisotropy=8;const m=new T.Mesh(new T.PlaneGeometry(1.62,.44),new T.MeshBasicMaterial({map:x}));m.position.set(0,2.55,1.77);return m}
 const turb=[],marks=[];
 /* the name in whitewashed stones, the way EIRE was written on headlands for passing aircraft in the 1940s */
@@ -185,7 +205,7 @@ let dpr=1;function size(){const w=innerWidth,h=innerHeight,p=w/h<.9,ch=p!=port;p
 
 /* ---------- each frame ---------- */
 const m4=new T.Matrix4(),q4=new T.Quaternion(),v3=new T.Vector3(),s3=new T.Vector3();
-function frame(dt){time+=dt;label();U.uT.value=time;const J=B.h;
+function frame(dt){time+=dt;label();miniDraw();U.uT.value=time;const J=B.h;
   // light
   const tgt=keyOf(LIGHTS[light]),k=snap&&time<1?1:ease(dt,1.6);for(let i=0;i<tgt.length;i++)lit[i]+=(tgt[i]-lit[i])*k;const c=lit,col=(o,i)=>o.setRGB(c[i],c[i+1],c[i+2]);col(skyU.uZen.value,0);col(U.uFogC.value,3);col(U.uGlowC.value,6);col(sun.color,9);col(hemi.color,12);col(hemi.groundColor,15);col(water.u.uDeep.value,18);col(water.u.uShal.value,21);sun.intensity=c[24];hemi.intensity=c[25];U.uNight.value=c[28];
   const az=c[26]*D,al=c[27]*D;U.uSunD.value.set(Math.sin(az)*Math.cos(al),Math.sin(al),-Math.cos(az)*Math.cos(al));
@@ -218,6 +238,7 @@ function frame(dt){time+=dt;label();U.uT.value=time;const J=B.h;
   else if(mode=='park'&&spot){const q=SP(spot);w={yaw:q.th+(q.side||0)*(port?1:.8),back:q.eye[0],up:q.eye[1],ahead:q.dist,look:q.eye[2],shift:port?-.2:-.2,blur:.35}}
   else if(mode=='park'&&sel>=0&&stands[SHOTS[sel].k]){const i=stands[SHOTS[sel].k].items[SHOTS[sel].n];w={yaw:i.th,back:4.2,up:2.9,ahead:ringR(PLACES[SHOTS[sel].k]),look:i.y+i.h/2-B.y,shift:port?-.24:-.27,blur:.35}}
   else w={yaw:B.h+(mode=='ride'?.42*B.boat:0),back:(port?9.4:8.4)+B.boat*2.5,up:lerp(4.4,6.4,ss(20,80,B.v))+B.boat*1.6,ahead:7,look:.6,shift:port?-.10:-.06,blur:1};
+  if(import.meta.env.DEV&&window.__cam)w={...w,...window.__cam};
   const kk=snap?1:ease(dt,mode=='ride'||mode=='free'?2.1:1.9);C.yaw+=wrap(w.yaw-C.yaw)*(snap?1:ease(dt,mode=='park'?2.6:mode=='free'?1.5:2.4));for(const i of['back','up','ahead','look','shift','blur'])C[i]+=(w[i]-C[i])*kk;
   const[cx,cz]=dir(C.yaw),ex=B.x-cx*C.back,ez=B.z-cz*C.back,floor=Math.max(L.H(ex,ez),L.H((ex+B.x)/2,(ez+B.z)/2),0)+1.5;let ey=Math.max(B.y+C.up,floor);C.ey=snap||C.ey==null?ey:Math.max(floor-.6,C.ey+(ey-C.ey)*ease(dt,5));
   fovK+=(ss(22,90,B.v)-fovK)*ease(dt,3);cam.fov=fov()+fovK*12;cam.aspect=asp;cam.near=.3;cam.updateProjectionMatrix();cam.projectionMatrix.elements[9]=C.shift;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
@@ -240,5 +261,7 @@ function loop(t){const raw=t-t0;t0=t;requestAnimationFrame(loop);if(document.que
   frame(dt);if(raw<200&&time>4){acc+=raw;if(++fr==45){const ms=acc/45,w=dpr;acc=fr=0;if(ms>22&&dpr>.75)dpr=Math.max(.75,dpr*.85);else if(ms<11.5)dpr=Math.min(2,devicePixelRatio,dpr*1.08);if(Math.abs(w-dpr)>.01)size()}}}
 (async()=>{const get=u=>fetch(u).then(r=>{if(!r.ok)throw Error(u);return r}),[j,ls,bl,rl]=await Promise.all([landJson,letters,get(landPng).then(r=>r.blob()),get(roadsPng).then(r=>r.blob()),document.fonts.load('800 40px Shoulders'),document.fonts.load('italic 600 20px Hanken')]);
   const pic=async b=>{try{return await createImageBitmap(b,{colorSpaceConversion:'none',premultiplyAlpha:'none'})}catch(e){const i=new Image();i.src=URL.createObjectURL(b);await i.decode();return i}},im=await pic(bl),rm=await pic(rl);
-  port=innerWidth/innerHeight<.9;L.load(j,im,rm);L.setPad(L.px(...PAD));network(j);dpr=Math.min(devicePixelRatio||1,1.6);size();furnish(ls);goHome();label();addEventListener('resize',size);address(true);label();
+  port=innerWidth/innerHeight<.9;L.load(j,im,rm);L.setPad(L.px(...PAD));network(j);dpr=Math.min(devicePixelRatio||1,1.6);size();furnish(ls);goHome();label();miniInit(j);addEventListener('resize',size);address(true);label();
+  /* development only (stripped from builds): window.__map.go(x,z,heading) parks the camera anywhere for inspection */
+  if(import.meta.env.DEV)window.__map={B,C,L,nodes,PLACES,SPOTS,go:(x,z,h=0)=>{[B.x,B.z]=[x,z];B.h=h;B.v=0;path=null;mode='free';sel=-1;spot=null;tab='inspect';snap=true;label()}};
   frame(.016);requestAnimationFrame(t=>{t0=t;loop(t);$('#veil').style.opacity=0})})().catch(e=>{console.error(e);$('#veil').style.opacity=0});
