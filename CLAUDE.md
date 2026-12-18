@@ -16,7 +16,7 @@ Personal hub site for Cian Brassil — photography, apps, CV, and links to past 
 - **Images:** Astro's built-in image optimisation (`astro:assets`)
 - **Hosting:** Cloudflare Pages (free tier)
 - **Forms / server logic:** Cloudflare Pages Functions (TypeScript)
-- **Email sending:** Resend (free tier: 3k/month)
+- **Email sending:** Cloudflare Email Service, REST API (free for sends to verified destination addresses, i.e. Cian's own inbox)
 - **Spam protection:** Cloudflare Turnstile
 - **DNS:** Cloudflare
 - **Domain registration:** Gandi or INWX (migrating off AWS Route 53)
@@ -84,10 +84,10 @@ Adding a new app = create one .md file here. No code changes.
 
 ## Sections / routes
 
-- `/` — hub landing, hero photo, nameplate, doors to Photographs and About
+- `/` — hub landing, hero photo, nameplate, doors to Photographs and Contact
 - `/photos` — gallery grid
 - `/photos/[slug]` — single photo, title, metadata, description (view-only)
-- `/about` — short bio + contact
+- `/contact` — photo, short line, links (email, GitHub, LinkedIn) and a contact form (`functions/api/contact.ts`). `/about` redirects here
 - `/404` — not-found page
 
 **Hidden until ready — planned to come back:**
@@ -104,7 +104,7 @@ Their stub pages were deleted for launch 1 (recover from git history: `git show 
 
 1. User fills request form on a photo page (name, email, size/paper choice, shipping address, notes).
 2. Form POSTs to `/functions/api/request-print.ts`.
-3. Function validates input, checks Turnstile token, sends email to Cian via Resend with order details.
+3. Function validates input, checks Turnstile token, sends email to Cian via Cloudflare Email Service with order details (same pattern as `functions/api/contact.ts`). Note: sending to a *customer* would need the Workers Paid plan; sending to Cian is free.
 4. Cian replies manually with a Revolut or Stripe payment link.
 5. On payment, Cian places the drop-ship order manually in theprintspace's creativehub dashboard.
 
@@ -131,7 +131,7 @@ Apps needing backends use Cloudflare Workers + D1 (SQL) or KV (key-value); apps 
 Full design system is in `DESIGN.md` — read that alongside this file for any visual work.
 
 - **Aesthetic:** Swiss mono calling card. Minimal, neutral, precision-typeset. See `DESIGN.md`.
-- **Homepage:** Full-viewport, no top nav — the page itself is the navigation. Doors anchor the bottom: currently two (Photographs / About); Apps and CV return later.
+- **Homepage:** Full-viewport, no top nav — the page itself is the navigation. Doors anchor the bottom: currently two (Photographs / Contact); Apps and CV return later.
 - **Typography:** Fraunces for the `Cian Brassil` nameplate only. IBM Plex Mono for everything else — body, labels, nav, UI, buttons.
 - **Colour:** Near-white `#F5F5F4` background, near-black `#0A0A0A` text. Single accent `#FF5C1F` used *only* on photo title labels on hover — not buttons, links, or nav.
 - **Tailwind tokens:** `bg-background`, `text-ink`, `text-muted`, `border-rim`, `text-accent` / `bg-accent`. Font utilities: `font-serif` (Fraunces), `font-mono` (IBM Plex Mono).
@@ -151,14 +151,16 @@ Site-wide constants (contact email) live in `src/site.ts`.
 - **Test Pages Functions locally:** `pnpm wrangler pages dev ./dist` (requires build first)
 - **Deploy:** push to `main` branch; Cloudflare Pages auto-deploys. PRs get preview deployments automatically.
 
-Environment variables — only needed if the shelved print-request form is built (set in Cloudflare Pages dashboard, never committed). None are needed today:
-- `RESEND_API_KEY`
-- `NOTIFICATION_EMAIL` (where print requests go)
+Environment variables for the contact form (set in Cloudflare Pages dashboard → Settings → Variables and Secrets, never committed):
 - `TURNSTILE_SECRET_KEY`
+- `CF_ACCOUNT_ID`
+- `CF_EMAIL_API_TOKEN` (API token with **Email Sending: Edit**)
 
-Turnstile **site key** (public) goes in `astro.config.mjs` or an env var prefixed `PUBLIC_`.
+The form emails `CONTACT_EMAIL` from `src/site.ts` (sender `contact-form@brassil.net`, visitor in Reply-To). `CONTACT_EMAIL` must be a verified destination address in Cloudflare, or the send is refused on the free plan, and brassil.net must be onboarded as an Email Sending domain (its records live on `cf-bounce.brassil.net`; Gmail MX on the apex is untouched). DMARC is deliberately `p=none`.
 
-Local development uses `.dev.vars` (gitignored) for the same keys.
+Turnstile **site key** (public) is `TURNSTILE_SITE_KEY` in `src/site.ts`.
+
+Local development uses `.dev.vars` (gitignored; copy `.dev.vars.example`) for the same keys. Cloudflare's always-pass Turnstile test keys are in the example file and `src/site.ts`.
 
 ## Astro 6 notes
 

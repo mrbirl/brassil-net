@@ -5,7 +5,10 @@
 /collections/:collection/products/:handle  /photos/:handle   301
 /collections                            /photos           301
 /collections/*                          /photos           301
-/pages/about                            /about            301
+/pages/about                            /contact          301
+/pages/contact                          /contact          301
+/about                                  /contact          301
+/about/                                 /contact          301
 /pages/*                                /                 301
 /cart                                   /photos           302
 /search                                 /photos           302

@@ -1,14 +1,15 @@
 # Copy to .dev.vars (gitignored) and fill in values for local development.
-# These are also set in the Cloudflare Pages dashboard for production.
+# Production values are set in the Cloudflare Pages dashboard
+# (brassil-net → Settings → Variables and Secrets), never committed.
 
-# Resend API key — https://resend.com/api-keys
-RESEND_API_KEY=
+# --- Contact form (functions/api/contact.ts) ---
 
-# Email address where print requests are sent
-NOTIFICATION_EMAIL=
+# Turnstile secret key. For local testing use Cloudflare's always-pass test secret
+# below; it pairs with the test site key in src/site.ts.
+TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
-# Cloudflare Turnstile secret key — https://dash.cloudflare.com/?to=/:account/turnstile
-TURNSTILE_SECRET_KEY=
+# Cloudflare account ID (dashboard → any zone → Overview, right sidebar).
+CF_ACCOUNT_ID=
 
-# Turnstile site key (public — safe to expose in client-side code)
-PUBLIC_TURNSTILE_SITE_KEY=
+# Cloudflare API token with the "Email Sending: Edit" permission.
+CF_EMAIL_API_TOKEN=
