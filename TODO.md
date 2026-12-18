@@ -6,8 +6,8 @@ Live now: the map homepage, view-only photos, Contact (email, links and the mess
 ## Status (handoff for the next session)
 
 - **2026-12-18: the redesign is LIVE** (the motorbike map; branch `redesign` merged to `main`). The Swiss mono version is in git history at `f67ed44`.
-- **2026-12-17: brassil.net is LIVE** on Cloudflare Pages (project `brassil-net`, `main` auto-deploys). DNS moved from Route 53 to Cloudflare (nameservers `brianna`/`denver.ns.cloudflare.com`); Gmail MX records verified and a test email arrived.
-- Domain migration off AWS in progress — see "Domains" below. Registrar is still Amazon for all of them until the transfers complete.
+- **2026-12-17: brassil.net is LIVE** on Cloudflare Pages (project `brassil-net`, `main` auto-deploys).
+- Account, domain, DNS and email-security admin is tracked locally in `TODO.private.md` (gitignored; not in this public repo).
 - Unchecked items below are open; anything needing Cian's input is marked **Cian**.
 
 ## Redesign: the map (live 2026-12-18)
@@ -44,11 +44,8 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 ### Contact page (`src/pages/contact.astro`, replaced About on 2026-12-17)
 - [x] Layout: photo, short line, links, form; `/about` and `/pages/about` 301 to `/contact`
 - [x] `functions/api/contact.ts`: Zod validation, honeypot, Turnstile, send via Cloudflare Email Service REST API
-- [x] SPF (`v=spf1 include:_spf.google.com ~all`) and DMARC (`p=none`) added to brassil.net, so Email Sending onboarding does not add its default `p=reject`
+- [x] Cloudflare account setup for the form (Turnstile widget, Email Service sending domain, Pages secrets) done 2026-12-18 — details in `TODO.private.md`
 - [ ] **Cian:** the short line (`TODO:` in the file), which photo (`PHOTO_SLUG`, currently `galway-bay-dusk`). LinkedIn: see Redesign above
-- [x] Email Service: `brassil.net` onboarded as a sending domain (records on `cf-bounce.brassil.net` only; Gmail MX, SPF and DMARC `p=none` untouched); `cian@brassil.net` a verified destination address (2026-12-18)
-- [x] Turnstile widget "brassil.net contact form" (Managed) for `brassil.net`, `brassil-net.pages.dev`, `localhost`; site key in `src/site.ts` (2026-12-18)
-- [x] Account API token "brassil-net contact form" (Email Sending: Edit only); `TURNSTILE_SECRET_KEY`, `CF_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN` set as secrets in Pages → brassil-net, production and preview (2026-12-18)
 - [x] `CONTACT_FORM_OPEN = true` in `src/site.ts` (also brings back "Write a message" on the map's postbox); deployed 2026-12-18
 - [x] Test message sent from https://brassil.net/contact/: arrived, Reply goes to the sender (Cian, 2026-12-18)
 
@@ -62,28 +59,7 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 ### Review
 - [ ] **Cian:** review https://brassil-net.pages.dev on desktop + phone
 
-### Cloudflare DNS cutover — done 2026-12-17
-- [x] Zone `brassil.net` on Cloudflare (Free); records copied from Route 53 (5 Google MX, `surftracker` CNAME); Shopify records dropped
-- [x] Pages custom domain `brassil.net` (apex CNAME → `brassil-net.pages.dev`, proxied)
-- [x] `www` is a proxied CNAME + single redirect rule `www.brassil.net/*` → `https://brassil.net/*` (301). It is deliberately *not* a Pages custom domain (the redirect would block its validation)
-- [x] Nameservers switched at AWS; zone active; HTTPS works on apex and www
-- [x] Verified: site, www redirect, `/products/<handle>` redirect, http→https, test email to cian@brassil.net
-
-## Domains (moving off AWS Route 53 → Cloudflare DNS + Cloudflare Registrar)
-Keep: brassil.net, birdleaf.io, clouddock.co, givepact.org, westcoastsurfer.com. Drop: donatesy.com (auto-renew off at AWS, lapses 2027-06-14).
-- [x] Cloudflare zones created with records copied exactly from Route 53; nameservers switched at AWS for all five (2026-12-17)
-- [x] All five zones active on Cloudflare (2026-12-17)
-- [x] Transfers to Cloudflare Registrar started 2026-12-18 (locks off at AWS, auth codes entered, paid in Cloudflare)
-- [x] givepact.org transferred — registrar Cloudflare, expires 2028-06-26
-- [ ] brassil.net, westcoastsurfer.com, clouddock.co, birdleaf.io: `pendingtransfer`, waiting for the losing registrar (AWS; Gandi for .co/.io) to release — approve emails as they arrive, otherwise auto-release ~2026-12-23. Confirm each lands with a year added
-- [ ] **Cian:** turn off auto-renew for birdleaf.io at AWS while its transfer is pending (expires 2027-01-22)
-- [ ] After each transfer completes (and ≥1 week after the NS switch): delete its Route 53 hosted zone ($0.50/month each). Also delete the empty donatesy.com zone
-- [ ] Note: a Cloudflare Free zone that never activates is deleted after 28 days
-
 ## After launch (not blocking)
-- [ ] **Cian: revoke the Claude Cloudflare connector's Full access** (granted 2026-12-17 for the DNS/registrar moves) — Cloudflare dashboard → My Profile → Access/Authorized apps, or reconnect with Read only
-- [x] Add an SPF record for brassil.net (done 2026-12-17 with the contact form)
-- [ ] Consider Google Workspace DKIM for brassil.net, then tighten DMARC from `p=none`
 - [ ] Enable Cloudflare Web Analytics (optional)
 - [ ] Lighthouse/Core Web Vitals pass, mobile check
 - [ ] `heroCandidate` now only picks the homepage's social-share image (the hero photo is gone). Keep it, or replace it with a single `shareImage` setting

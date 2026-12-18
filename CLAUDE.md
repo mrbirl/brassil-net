@@ -20,7 +20,7 @@ Personal hub site for Cian Brassil — photography, apps, CV, and links to past 
 - **Email sending:** Cloudflare Email Service, REST API (free for sends to verified destination addresses, i.e. Cian's own inbox)
 - **Spam protection:** Cloudflare Turnstile
 - **DNS:** Cloudflare
-- **Domain registration:** Gandi or INWX (migrating off AWS Route 53)
+- **Domain registration:** Cloudflare Registrar (moved off AWS Route 53, Dec 2026)
 - **Package manager:** pnpm
 
 Do not introduce React/Next/Vercel/Netlify/Supabase/Firebase unless explicitly asked. Do not add analytics beyond Cloudflare Web Analytics (free, privacy-preserving, no cookie banner needed).
@@ -187,6 +187,18 @@ This project uses **Astro 6**. Key differences from older docs you may find onli
 - Validate all form input server-side with Zod. Never trust client validation alone.
 - Use `astro:assets` `<Image />` component for any content image — never raw `<img>` for photo content.
 
+## Public repo: privacy and security check before every commit
+
+This repo is **public** on GitHub, and everything committed stays in its history even if later deleted. Before every `git commit` (and before pushing), review the staged diff (`git diff --cached`) and check:
+
+- **Secrets:** no API keys, tokens, passwords, Turnstile *secret* keys, auth/EPP/transfer codes, private keys or `.dev.vars` contents. Secrets live in `.dev.vars` (gitignored) and the Cloudflare Pages dashboard. Public-by-design values (Turnstile *site* key, Cloudflare's documented test keys) are fine.
+- **Account identifiers:** no Cloudflare account or zone IDs, AWS account numbers, Route 53 hosted zone IDs, API token names and scopes, or dashboard URLs containing them.
+- **Personal data:** no home or postal address, phone number, personal (non-brassil.net) email addresses, or private details about anyone else. `cian@brassil.net` and the public links in `src/site.ts` are fine.
+- **Admin and operations notes:** registrar and domain-transfer status, domain lapse or expiry plans, what access a tool or integration has, email-security setup (SPF/DKIM/DMARC plans), DNS migration details. These go in `TODO.private.md` (gitignored, local only), not `TODO.md`.
+- **Anything you would not put on a public web page.** When in doubt, leave it out and ask Cian.
+
+If something sensitive is already staged, unstage it and move it. If it has already been pushed, tell Cian straight away: rotate any exposed secret first. Rewriting history needs his explicit OK.
+
 ## Things Claude should NOT do without asking
 
 - Add a payment processor, checkout flow, or Stripe integration.
@@ -194,6 +206,7 @@ This project uses **Astro 6**. Key differences from older docs you may find onli
 - Add user accounts, authentication, or admin panels.
 - Add a CMS (Sanity, Contentful, etc.) — content lives in the repo as files.
 - Add analytics beyond Cloudflare Web Analytics.
+- Commit anything that fails the privacy and security check above.
 - Introduce a new framework, runtime, or hosting platform.
 - Add dependencies for things achievable with a few lines of code.
 - Create placeholder Lorem Ipsum content — ask for real copy or leave a `TODO:` marker.
@@ -205,10 +218,9 @@ Owner is a product manager with a technical background, comfortable reading code
 
 ## Open questions / TODO
 
-The live working list is `TODO.md` — read it first when picking up work. Longer-standing questions:
+The live working list is `TODO.md` — read it first when picking up work. Account, domain, DNS and email-security admin goes in `TODO.private.md` (gitignored, local only); see "Public repo: privacy and security check" above. Longer-standing questions:
 
 
-- Finalise domain registrar choice (Gandi vs INWX)
 - Decide whether to keep Shopify product history archived anywhere
 - CV content: plain page vs downloadable PDF vs both
 - Watch for subdomain collisions as apps grow (flat namespace shared with any future `blog.`, `shop.` etc.)

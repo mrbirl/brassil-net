@@ -27,3 +27,6 @@ node_modules/
 # Dev server
 .dev.pid
 .dev.log
+
+# Private admin notes (repo is public)
+TODO.private.md
