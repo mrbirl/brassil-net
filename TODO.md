@@ -50,7 +50,7 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 - [x] Turnstile widget "brassil.net contact form" (Managed) for `brassil.net`, `brassil-net.pages.dev`, `localhost`; site key in `src/site.ts` (2026-12-18)
 - [x] Account API token "brassil-net contact form" (Email Sending: Edit only); `TURNSTILE_SECRET_KEY`, `CF_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN` set as secrets in Pages → brassil-net, production and preview (2026-12-18)
 - [x] `CONTACT_FORM_OPEN = true` in `src/site.ts` (also brings back "Write a message" on the map's postbox); deployed 2026-12-18
-- [ ] **Cian:** send a test message from https://brassil.net/contact/; check it arrives and Reply goes to the sender
+- [x] Test message sent from https://brassil.net/contact/: arrived, Reply goes to the sender (Cian, 2026-12-18)
 
 ### Site plumbing
 - [x] 404 page
