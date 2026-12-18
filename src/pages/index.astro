@@ -73,7 +73,7 @@ const links = [...CONTACT_LINKS];
           <a href="/contact/">Write a message</a>
         </p>
       </div>
-      <p id="hint">Pick a photo to ride there, or hold to steer</p>
+      <p id="hint">Pick a photo to ride there, or <span class="mouse">hold to steer</span><span class="touch">hold and drag to steer</span></p>
       <div id="place" hidden>
         <p id="shot"></p>
         <div id="row">
@@ -98,6 +98,8 @@ const links = [...CONTACT_LINKS];
         ))}
       </div>
     </div>
+
+    <div id="stick" hidden aria-hidden="true"><span></span></div>
 
     <div id="veil"><span aria-hidden="true">Cian Brassil</span></div>
 
@@ -187,6 +189,11 @@ const links = [...CONTACT_LINKS];
   #copy { min-height: 36px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 14px; }
   #hint { margin: 0; padding: 0 18px; text-shadow: 0 1px 8px #0009, 0 0 3px #0008; transition: opacity 0.5s; }
   .gone { opacity: 0 !important; visibility: hidden; }
+  #hint .touch { display: none; }
+  @media (pointer: coarse) { #hint .mouse { display: none; } #hint .touch { display: inline; } }
+  /* touch joystick: ring where the thumb landed, knob follows it */
+  #stick { position: fixed; z-index: 2; left: -48px; top: -48px; width: 96px; height: 96px; border-radius: 50%; border: 2px solid #ffffffb0; background: #0e1c2a30; pointer-events: none; display: grid; place-items: center; }
+  #stick span { width: 40px; height: 40px; border-radius: 50%; background: #fbfaf5e0; box-shadow: 0 2px 10px #0006; }
   #strip { pointer-events: auto; display: flex; gap: 6px; overflow-x: auto; padding: 4px 14px 14px; scrollbar-width: none; scroll-padding: 0 40vw; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
   #strip::-webkit-scrollbar { display: none; }
   #strip button { flex: none; height: 62px; border-radius: 3px; overflow: hidden; border: 2px solid #ffffffb0; background: #4a443c; transition: transform 0.25s, border-color 0.25s; box-shadow: 0 2px 8px #0004; }

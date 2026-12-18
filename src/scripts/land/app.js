@@ -15,6 +15,7 @@ const TH=Object.fromEntries(SHOTS.map(s=>[s.f,s.th])),TX=Object.fromEntries(SHOT
 const url=(f,s)=>s?TH[f]:TX[f],wrap=a=>((a+Math.PI)%(2*Math.PI)+2*Math.PI)%(2*Math.PI)-Math.PI,ease=(dt,k)=>1-Math.exp(-dt*k);
 const km=placeKm;
 
+const stick=$('#stick');
 $('#copy').onclick=async()=>{const b=$('#copy');try{await navigator.clipboard.writeText(b.dataset.email);b.textContent='Copied'}catch(e){b.textContent='Select it'}setTimeout(()=>b.textContent='Copy',2500)};
 /* ---------- strip, contact sheet, viewer: ordinary HTML that works for any number of photos ---------- */
 const strip=$('#strip'),thumbs=[...strip.querySelectorAll('button')];
@@ -121,7 +122,7 @@ function pick(i){const s=SHOTS[i],same=path&&sel>=0&&SHOTS[sel].k==s.k;if(sel==i
 function ride(k){path=route(B.x,B.z,'p:'+PLACES[k].id);path.k=k;vmax=clamp(path.L/5.2,9,95);mode='ride';if(calm)arrive()}
 function arrive(){if(!path)return;const k=path.k,v=$('#veil');v.style.background='#'+LIGHTS[light].hor;v.style.transition='opacity .25s';v.style.opacity=1;setTimeout(()=>{if(path){const r=path,s=Math.max(0,r.L-9);if(r.s<s){r.s=s;[B.x,B.z]=along(r,s);B.v=8;vmax=9;snap=true}}v.style.transition='opacity .7s';v.style.opacity=0},280);void k}
 let snap=true;const ptr={x:0,y:0,t:0,m:0};
-canvas.addEventListener('pointerdown',e=>{if(e.button)return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=performance.now();ptr.e=e.timeStamp;ptr.m=0;hold={x:e.clientX,y:e.clientY,id:e.pointerId};canvas.setPointerCapture?.(e.pointerId)});
+canvas.addEventListener('pointerdown',e=>{if(e.button)return;ptr.x=e.clientX;ptr.y=e.clientY;ptr.t=performance.now();ptr.e=e.timeStamp;ptr.m=0;hold={x:e.clientX,y:e.clientY,ox:e.clientX,oy:e.clientY,touch:e.pointerType!='mouse',id:e.pointerId};canvas.setPointerCapture?.(e.pointerId)});
 canvas.addEventListener('pointermove',e=>{if(hold){hold.x=e.clientX;hold.y=e.clientY;ptr.m=Math.max(ptr.m,Math.hypot(e.clientX-ptr.x,e.clientY-ptr.y))}});
 const off=e=>{if(!hold)return;const dx=e.clientX-ptr.x,dt=e.timeStamp-ptr.e;hold=null;if(mode=='park'){if(Math.abs(dx)>30&&Math.abs(dx)>Math.abs(e.clientY-ptr.y))step(dx<0?1:-1);else if(dt<450&&ptr.m<12)tap(e)}else if(dt<450&&ptr.m<12)tapSpot(e)};canvas.addEventListener('pointerup',off);canvas.addEventListener('pointercancel',()=>hold=null);
 const step=d=>{if(sel<0)return;const i=clamp(sel+d,0,SHOTS.length-1);if(i!=sel)pick(i)};
@@ -177,7 +178,9 @@ function finger(){const[hx,hz]=nodes.home,g=new T.Group(),x=hx-(port?20.5:13.5),
   const m=new T.Mesh(k.geo(),L.toon);m.castShadow=true;g.add(m);g.position.set(x,y,z);g.scale.setScalar(1.35);scene.add(g);return g}
 
 /* ---------- layout ---------- */
-let dpr=1;function size(){const w=innerWidth,h=innerHeight,p=w/h<.9,ch=p!=port;port=p;asp=w/h;dpr=Math.min(dpr||2,devicePixelRatio||1,2);gl.setPixelRatio(dpr);gl.setSize(w,h,false);rt.setSize(Math.round(w*dpr),Math.round(h*dpr));tv=Math.tan((port?58:42)*D/2);pU.px.value.set(.020*Math.min(1,h/w),.020*Math.min(1,w/h)).multiplyScalar(port?1.15:1);
+/* field of view: portrait phones need it wide; 50 on landscape shows more of the model than the mockup's 42 */
+const fov=()=>port?58:50;
+let dpr=1;function size(){const w=innerWidth,h=innerHeight,p=w/h<.9,ch=p!=port;port=p;asp=w/h;dpr=Math.min(dpr||2,devicePixelRatio||1,2);gl.setPixelRatio(dpr);gl.setSize(w,h,false);rt.setSize(Math.round(w*dpr),Math.round(h*dpr));tv=Math.tan(fov()*D/2);pU.px.value.set(.020*Math.min(1,h/w),.020*Math.min(1,w/h)).multiplyScalar(port?1.15:1);
   for(const k in stands)if(stands[k]&&(ch||Math.abs((stands[k].asp||asp)-asp)>.05))drop(+k);if(glyphs&&ch){name();scene.remove(post3);post3=finger()}}
 
 /* ---------- each frame ---------- */
@@ -192,9 +195,14 @@ function frame(dt){time+=dt;label();U.uT.value=time;const J=B.h;
   if(mode=='ride'&&path){const r=path,rem=r.L-r.s,ac=vmax/1.5,a=along(r,r.s),b=along(r,r.s+1.4),d=along(r,r.s+6+B.v*.16),h=Math.atan2(b[0]-a[0],-(b[1]-a[1])),h2=Math.atan2(d[0]-b[0],-(d[1]-b[1])),bendy=Math.abs(wrap(h2-h)),lim=vmax*(1-.55*ss(.25,1.5,bendy));
     const want=Math.min(lim,Math.sqrt(2*ac*Math.max(rem,0)*.62)+.35);B.v+=clamp(want-B.v,-ac*1.9*dt,ac*dt);r.s+=B.v*dt;[B.x,B.z]=along(r,r.s);if(rem>.3)B.h+=wrap(h-B.h)*ease(dt,7+B.v*.12);
     if(rem<.12){path=null;mode='park';B.v=0;if(r.spot)spot=r.spot;else sharp(r.k)}}
-  else if(mode=='free'){let want=B.h,th=0;if(hold&&performance.now()-ptr.t>140){v3.set(B.x,B.y+.8,B.z).project(cam);const sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight,dx=hold.x-sx,dy=sy-hold.y;want=C.yaw+Math.atan2(dx,Math.max(dy,-40)+(dy<0?0:30));th=clamp(Math.hypot(dx,dy)/(innerHeight*.28),.25,1)}
+  else if(mode=='free'){let want=B.h,th=0;
+    /* touch: a joystick anchored where the thumb landed, so steering never covers the view. Hold still to ride on, drag to steer. */
+    if(hold&&hold.touch&&performance.now()-ptr.t>140){const dx=hold.x-hold.ox,dy=hold.oy-hold.y,r=Math.hypot(dx,dy);if(r<14){want=B.h;th=.55}else{want=C.yaw+Math.atan2(dx,dy);th=clamp(r/(Math.min(innerWidth,innerHeight)*.16),.3,1)}}
+    /* mouse: point at where to go */
+    else if(hold&&performance.now()-ptr.t>140){v3.set(B.x,B.y+.8,B.z).project(cam);const sx=(v3.x*.5+.5)*innerWidth,sy=(-v3.y*.5+.5)*innerHeight,dx=hold.x-sx,dy=sy-hold.y;want=C.yaw+Math.atan2(dx,Math.max(dy,-40)+(dy<0?0:30));th=clamp(Math.hypot(dx,dy)/(innerHeight*.28),.25,1)}
     if(keys.w)th=1;if(keys.s)th=-.6;if(steerKey){want=B.h+steerKey*1.2;th=th||.5}const onr=L.road(B.x,B.z)<.3,up=(L.H(B.x+dir(B.h)[0],B.z+dir(B.h)[1])-L.H(B.x,B.z));const top=(onr?21:15)*(1-clamp(up*.45,-.15,.6));B.v+=clamp(th*top-B.v,-22*dt,(th?13:9)*dt);B.h+=clamp(wrap(want-B.h),-2.5*dt,2.5*dt)*Math.min(1,Math.abs(B.v)/3);
     const[a,b]=dir(B.h);B.x=clamp(B.x+a*B.v*dt,20,L.W-20);B.z=clamp(B.z+b*B.v*dt,20,L.Hh-20);const[n,d]=near();if(!leaving&&tab=='photos'&&!hold&&Math.abs(B.v)<.6&&d<11&&!keys.w){sel=SHOTS.findIndex(s=>s.k==n);mark(SHOTS[sel].f,false);label();ride(n)}}
+  {const on=!!(hold&&hold.touch&&mode=='free');if(on==stick.hidden)stick.hidden=!on;if(on){const dx=hold.x-hold.ox,dy=hold.y-hold.oy,r=Math.hypot(dx,dy),k=r>46?46/r:1;stick.style.transform=`translate(${hold.ox}px,${hold.oy}px)`;stick.firstElementChild.style.transform=`translate(${dx*k}px,${dy*k}px)`}}
   if(mode=='park'&&spot)B.h+=wrap(SP(spot).th-B.h)*ease(dt,2.6);
   if(mode=='park'&&sel>=0&&stands[SHOTS[sel].k])B.h+=wrap(stands[SHOTS[sel].k]?.items[SHOTS[sel].n].th+(B.boat>.5?1.75:0)-B.h)*ease(dt,2.2)||0;
   const g0=L.H(B.x,B.z),wet=L.coast(B.x,B.z)<-.02&&g0<.06?1:0;B.boat+=(wet-B.boat)*ease(dt,5);const bob=Math.sin(time*1.7)*.07+Math.sin(time*1.1+1)*.05,gy=lerp(Math.max(g0,0),.36+bob,ss(.15,.85,B.boat));B.y+=(gy-B.y)*(snap?1:ease(dt,18));
@@ -212,7 +220,7 @@ function frame(dt){time+=dt;label();U.uT.value=time;const J=B.h;
   else w={yaw:B.h+(mode=='ride'?.42*B.boat:0),back:(port?9.4:8.4)+B.boat*2.5,up:lerp(4.4,6.4,ss(20,80,B.v))+B.boat*1.6,ahead:7,look:.6,shift:port?-.10:-.06,blur:1};
   const kk=snap?1:ease(dt,mode=='ride'||mode=='free'?2.1:1.9);C.yaw+=wrap(w.yaw-C.yaw)*(snap?1:ease(dt,mode=='park'?2.6:mode=='free'?1.5:2.4));for(const i of['back','up','ahead','look','shift','blur'])C[i]+=(w[i]-C[i])*kk;
   const[cx,cz]=dir(C.yaw),ex=B.x-cx*C.back,ez=B.z-cz*C.back,floor=Math.max(L.H(ex,ez),L.H((ex+B.x)/2,(ez+B.z)/2),0)+1.5;let ey=Math.max(B.y+C.up,floor);C.ey=snap||C.ey==null?ey:Math.max(floor-.6,C.ey+(ey-C.ey)*ease(dt,5));
-  fovK+=(ss(22,90,B.v)-fovK)*ease(dt,3);cam.fov=(port?58:42)+fovK*12;cam.aspect=asp;cam.near=.3;cam.updateProjectionMatrix();cam.projectionMatrix.elements[9]=C.shift;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
+  fovK+=(ss(22,90,B.v)-fovK)*ease(dt,3);cam.fov=fov()+fovK*12;cam.aspect=asp;cam.near=.3;cam.updateProjectionMatrix();cam.projectionMatrix.elements[9]=C.shift;cam.projectionMatrixInverse.copy(cam.projectionMatrix).invert();
   cam.position.set(ex,C.ey,ez);cam.lookAt(B.x+cx*C.ahead,B.y+C.look,B.z+cz*C.ahead);if(!calm)cam.rotateZ(-B.lean*.10);cam.updateMatrixWorld();U.uEye.value.set(B.x,0,B.z);skyU.uIVP.value.copy(cam.matrixWorld).multiply(cam.projectionMatrixInverse);skyU.uC.value.copy(cam.position);
   const lx=B.x+cx*9,lz=B.z+cz*9;sun.target.position.set(lx,B.y,lz);sun.position.set(lx,B.y,lz).addScaledVector(U.uSunD.value,70);water.o.position.set(Math.round(B.x/3)*3,0,Math.round(B.z/3)*3);
   // small life
