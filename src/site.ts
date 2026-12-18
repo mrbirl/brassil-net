@@ -3,10 +3,16 @@
 export const SITE_NAME = 'brassil.net';
 export const CONTACT_EMAIL = 'cian@brassil.net';
 
-/** Listed on /contact under the email address, in this order. */
+/**
+ * Whether the apps shed is open. While false: the workshop on the map says "Opening soon"
+ * instead of "Go inside", /apps shows a closed sign (noindex), and Apps is left out of the
+ * site nav and sitemap. Set to true once there is an app worth showing.
+ */
+export const APPS_OPEN = false;
+
+/** Listed on /contact and on the map's postbox card, in this order. */
 export const CONTACT_LINKS: Array<{ label: string; url: string; display: string }> = [
-  // TODO: Cian to add his LinkedIn URL, e.g.
-  // { label: 'LinkedIn', url: 'https://www.linkedin.com/in/<handle>/', display: 'linkedin.com/in/<handle>' },
+  { label: 'LinkedIn', url: 'https://www.linkedin.com/in/brassil', display: 'linkedin.com/in/brassil' },
   { label: 'GitHub', url: 'https://github.com/mrbirl', display: 'github.com/mrbirl' },
 ];
 

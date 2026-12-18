@@ -1,6 +1,8 @@
 ---
 title: "Goat Patrol"
 slug: "goat-patrol"
+place: burren
+order: 6
 description: "Wild goats in the Burren, Co. Clare."
 image: ./photo.jpg
 featured: false

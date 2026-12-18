@@ -1,6 +1,8 @@
 ---
 title: "Finding Your Place"
 slug: "finding-your-place"
+place: newyork
+order: 20
 description: "Pausing for directions, as seen while I paused for directions myself."
 image: ./photo.jpg
 featured: false

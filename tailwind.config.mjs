@@ -1,33 +1,23 @@
 /** @type {import('tailwindcss').Config} */
+// Colours mirror the CSS variables in src/styles/fonts.css. See DESIGN.md.
 export default {
   content: ['./src/**/*.{astro,html,js,jsx,md,mdx,svelte,ts,tsx,vue}'],
   theme: {
     extend: {
       colors: {
-        background: '#F5F5F4',
-        surface:    '#FFFFFF',
-        ink:        '#0A0A0A',
-        muted:      '#737373',
-        rim:        '#E5E5E4',
-        accent:     '#FF5C1F',
+        night: '#12161a',
+        'night-2': '#1b1f22',
+        chalk: '#f3f1ea',
+        muted: '#9aa3a9',
+        rim: '#2f363c',
+        sign: '#fbfaf5',
+        ink: '#14171a',
+        signal: '#c8202c',
+        dusk: '#e9a572',
       },
       fontFamily: {
-        serif: ['Fraunces', 'Georgia', 'serif'],
-        mono:  ['"IBM Plex Mono"', 'ui-monospace', '"SF Mono"', 'Menlo', 'monospace'],
-      },
-      letterSpacing: {
-        display:         '-0.02em',
-        'display-tight': '-0.025em',
-        label:           '0.04em',
-        'label-wide':    '0.08em',
-      },
-      borderRadius: {
-        card:     '12px',
-        'card-lg': '16px',
-        pill:     '100px',
-      },
-      boxShadow: {
-        card: '0 2px 20px rgba(0,0,0,0.07)',
+        display: ['Shoulders', 'Impact', 'sans-serif'],
+        sans: ['Hanken', '"Helvetica Neue"', 'Arial', 'sans-serif'],
       },
     },
   },

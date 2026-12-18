@@ -1,6 +1,8 @@
 ---
 title: "Dunluce Castle"
 slug: "dunluce-castle"
+place: dunluce
+order: 15
 description: "Ireland has no shortage of castles, but Dunluce - a medieval castle close to the Giants Causeway - is one of the more dramatic I've seen. Seen here on a wild wintery evening."
 image: ./photo.jpg
 featured: false

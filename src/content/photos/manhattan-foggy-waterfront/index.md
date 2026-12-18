@@ -1,6 +1,8 @@
 ---
 title: "Manhattan Foggy Waterfront"
 slug: "manhattan-foggy-waterfront"
+place: newyork
+order: 16
 description: "Dawn fog along the waterfront in lower Manhattan."
 image: ./photo.jpg
 featured: false

@@ -1,6 +1,8 @@
 ---
 title: "Skellig Views"
 slug: "skellig-views"
+place: skellig
+order: 14
 description: "Stunning Skilligs, from the stormy shores of Co. Kerry. This in a simpler time - about 1 week before the first of Irelands Covid lockdowns, when we still didn't know what was ahead."
 image: ./photo.jpg
 featured: false

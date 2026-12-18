@@ -1,6 +1,8 @@
 ---
 title: "Achill Island Dawn"
 slug: "achill-island-dawn"
+place: keel
+order: 13
 description: "As the sun rose at Keel Beach on Achill Island, the dramatic hills surrounding the bay blocked most of the early light. Here the first rays of the morning sun are starting to reach the beach."
 image: ./photo.jpg
 featured: false

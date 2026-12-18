@@ -1,7 +1,8 @@
 ---
-import { ClientRouter } from 'astro:transitions';
-import { getImage } from 'astro:assets';
+// Layout for every page except the map on /. Dark room, road-sign type: see DESIGN.md.
+import SiteHead from '../components/SiteHead.astro';
 import type { ImageMetadata } from 'astro';
+import { APPS_OPEN } from '../site';
 import '../styles/global.css';
 
 interface Props {
@@ -13,61 +14,26 @@ interface Props {
   noindex?: boolean;
 }
 
-const {
-  title,
-  description = 'Photography and projects by Cian Brassil.',
-  image,
-  noindex = false,
-} = Astro.props;
-
-const canonical = new URL(Astro.url.pathname, Astro.site).href;
-const fullTitle = `${title} — brassil.net`;
-const ogImage = image
-  ? new URL((await getImage({ src: image, width: 1200, format: 'jpeg', quality: 80 })).src, Astro.site).href
-  : undefined;
+const { title, description, image, noindex } = Astro.props;
+const path = Astro.url.pathname;
+const nav = [
+  { href: '/photos/', label: 'Photos' },
+  { href: '/apps/', label: 'Apps' },
+  { href: '/contact/', label: 'Contact' },
+].filter((n) => APPS_OPEN || n.href !== '/apps/');
+const here = (href: string) => path === href || path.startsWith(href);
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>{fullTitle}</title>
-    <link rel="canonical" href={canonical} />
-    {noindex && <meta name="robots" content="noindex" />}
-    <link rel="sitemap" href="/sitemap.xml" />
-
-    <meta property="og:site_name" content="brassil.net" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content={fullTitle} />
-    <meta property="og:description" content={description} />
-    <meta property="og:url" content={canonical} />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content={ogImage ? 'summary_large_image' : 'summary'} />
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap"
-    />
-
-    <ClientRouter />
+    <SiteHead title={`${title} — Cian Brassil`} description={description} image={image} noindex={noindex} />
   </head>
-  <body class="bg-background text-ink font-mono min-h-screen flex flex-col">
-
-    <header id="site-header">
-      <nav>
-        <a href="/" class="wordmark">
-          <span class="wordmark-dot" aria-hidden="true"></span>
-          brassil.net
-        </a>
-        <ul>
-          <li><a href="/photos">Photos</a></li>
-          <li><a href="/contact">Contact</a></li>
-        </ul>
+  <body class="min-h-screen flex flex-col">
+    <header class="site-header">
+      <a href="/" class="home display">Cian Brassil</a>
+      <nav aria-label="Site">
+        {nav.map((n) => <a href={n.href} aria-current={here(n.href) ? 'page' : undefined}>{n.label}</a>)}
       </nav>
     </header>
 
@@ -75,142 +41,68 @@ const ogImage = image
       <slot />
     </main>
 
-    <footer>
-      <div class="footer-inner">
-        <span>&copy; {new Date().getFullYear()} brassil.net</span>
-        <ul>
-          <li><a href="/photos">Photos</a></li>
-          <li><a href="/contact">Contact</a></li>
-        </ul>
-      </div>
+    <footer class="site-footer">
+      <a href="/">Ride the map</a>
+      <span>&copy; {new Date().getFullYear()} Cian Brassil</span>
     </footer>
-
   </body>
 </html>
 
-<script>
-  document.addEventListener('astro:page-load', () => {
-    const header = document.getElementById('site-header');
-    if (!header) return;
-    const update = () => header.classList.toggle('scrolled', window.scrollY > 0);
-    window.addEventListener('scroll', update, { passive: true });
-    update();
-  });
-</script>
-
 <style>
-  #site-header {
-    position: sticky;
-    top: 0;
-    z-index: 50;
-    background: transparent;
-    border-bottom: 1px solid transparent;
-    transition: background-color 0.2s ease, border-color 0.2s ease;
+  .site-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 16px;
+    max-width: 1300px;
+    margin: 0 auto;
+    width: 100%;
+    padding: calc(8px + env(safe-area-inset-top, 0px)) 18px 0;
   }
-
-  :global(#site-header.scrolled) {
-    background: #FFFFFF;
-    border-bottom-color: #E5E5E4;
+  .home {
+    font-size: 25px;
+    line-height: 44px;
+    text-decoration: none;
   }
-
   nav {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 14px 40px;
+    display: flex;
+    gap: 20px;
+  }
+  nav a {
+    min-height: 44px;
     display: flex;
     align-items: center;
+    text-decoration: none;
+    color: var(--muted);
+  }
+  nav a:hover,
+  nav a[aria-current='page'] {
+    color: var(--chalk);
+  }
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
     justify-content: space-between;
-  }
-
-  .wordmark {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 13px;
-    font-weight: 400;
-    color: #0A0A0A;
-    text-decoration: none;
-    letter-spacing: 0;
-  }
-
-  .wordmark-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    background: #0A0A0A;
-    flex-shrink: 0;
-  }
-
-  nav ul {
-    display: flex;
-    gap: 32px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  nav ul a {
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 12px;
-    font-weight: 400;
-    color: #737373;
-    text-decoration: none;
-    transition: color 0.15s ease;
-  }
-
-  nav ul a:hover {
-    color: #0A0A0A;
-  }
-
-  footer {
-    border-top: 1px solid #E5E5E4;
-  }
-
-  .footer-inner {
-    max-width: 1280px;
+    gap: 8px 24px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 26px 40px;
+    width: 100%;
+    padding: 24px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+    color: var(--muted);
+    font-size: 14px;
+  }
+  .site-footer a {
+    min-height: 44px;
     display: flex;
     align-items: center;
-    justify-content: space-between;
   }
-
-  .footer-inner span,
-  .footer-inner ul a {
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 11px;
-    color: #737373;
-    text-decoration: none;
-  }
-
-  .footer-inner ul {
-    display: flex;
-    gap: 24px;
-    list-style: none;
-    margin: 0;
-    padding: 0;
-  }
-
-  .footer-inner ul a:hover {
-    color: #0A0A0A;
-  }
-
-  @media (max-width: 639px) {
-    nav {
-      padding: 12px 20px;
+  @media (min-width: 800px) {
+    .site-header {
+      padding-inline: 32px;
+      padding-top: 16px;
     }
-
-    nav ul {
-      gap: 20px;
-    }
-
-    .footer-inner {
-      padding: 20px;
-    }
-
-    .footer-inner ul {
-      gap: 16px;
+    .site-footer {
+      padding-inline: 32px;
     }
   }
 </style>

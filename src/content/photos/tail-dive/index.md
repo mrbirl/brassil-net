@@ -1,6 +1,8 @@
 ---
 title: "Tail Dive"
 slug: "tail-dive"
+place: sydney
+order: 23
 description: "Humpback diving off the coast of Sydney, NSW."
 image: ./photo.jpg
 featured: false

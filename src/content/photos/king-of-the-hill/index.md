@@ -1,6 +1,8 @@
 ---
 title: "King of the Hill"
 slug: "king-of-the-hill"
+place: ballyconneely
+order: 8
 description: "A Connemara sheep surveys his land ahead of the oncoming storm. Near Ballyconneely, Galway."
 image: ./photo.jpg
 featured: false

@@ -1,6 +1,8 @@
 ---
 title: "Taking Flight"
 slug: "taking-flight"
+place: nz
+order: 25
 description: "Fishing time off the coast of New Zealand's south island."
 image: ./photo.jpg
 featured: false

@@ -14,10 +14,8 @@ const { data } = photo;
 
 <BaseLayout title="Contact" description="Get in touch with Cian Brassil." image={data.image}>
   <div class="contact-page">
-    <div class="page-header">
-      <h1>Contact</h1>
-      <span class="page-meta">Galway · Ireland</span>
-    </div>
+    <h1 class="display">Contact</h1>
+    <p class="page-meta">Galway · Ireland. On the map, it's the green postbox at home: <a href="/#contact">ride there</a></p>
 
     <div class="contact-grid">
       <a class="contact-photo" href={`/photos/${data.slug}/`}>
@@ -81,8 +79,7 @@ const { data } = photo;
 </BaseLayout>
 
 <script>
-  // Turnstile is rendered explicitly because the site uses client-side navigation
-  // (ClientRouter): a plain <script> tag would only initialise on a full page load.
+  // Turnstile is loaded and rendered explicitly so the form can show its own message if it fails.
   type Turnstile = {
     render: (el: HTMLElement, opts: Record<string, unknown>) => string;
     reset: (id: string) => void;
@@ -108,7 +105,7 @@ const { data } = photo;
     return loading;
   }
 
-  document.addEventListener('astro:page-load', async () => {
+  (async () => {
     const form = document.getElementById('contact-form') as HTMLFormElement | null;
     if (!form) return;
 
@@ -124,8 +121,7 @@ const { data } = photo;
     let widgetId: string | undefined;
     try {
       const turnstile = await loadTurnstile();
-      widgetId = turnstile.render(slot, { sitekey: slot.dataset.sitekey, theme: 'light', size: 'flexible' });
-      document.addEventListener('astro:before-swap', () => widgetId && turnstile.remove(widgetId), { once: true });
+      widgetId = turnstile.render(slot, { sitekey: slot.dataset.sitekey, theme: 'dark', size: 'flexible' });
     } catch {
       setStatus('The spam check could not load. Please email me instead.', 'error');
     }
@@ -152,168 +148,114 @@ const { data } = photo;
         if (widgetId) window.turnstile?.reset(widgetId);
       }
     });
-  });
+  })();
 </script>
 
 <style>
   .contact-page {
-    max-width: 1280px;
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 56px 40px 96px;
+    padding: 40px 18px 48px;
   }
-
-  .page-header {
-    display: flex;
-    align-items: baseline;
-    gap: 24px;
-    margin-bottom: 64px;
+  h1 {
+    font-size: clamp(56px, 12vw, 110px);
+    margin: 0 0 8px;
   }
-
-  .page-header h1 {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    color: #0A0A0A;
-    margin: 0;
-  }
-
   .page-meta {
-    font-size: 11px;
-    color: #737373;
-    letter-spacing: 0.04em;
+    color: var(--muted);
+    margin: 0 0 40px;
   }
-
   .contact-grid {
     display: grid;
     grid-template-columns: minmax(0, 5fr) minmax(0, 7fr);
-    gap: 64px;
+    gap: 56px;
     align-items: start;
   }
-
-  /* Photo: same hover affordance as the gallery (brightness + accent title). */
   .contact-photo {
     position: relative;
     display: block;
     overflow: hidden;
+    border-radius: 3px;
   }
-
   .contact-photo img {
     display: block;
     width: 100%;
     height: auto;
-    transition: filter 0.25s ease;
   }
-
-  .contact-photo:hover img {
-    filter: brightness(1.06);
-  }
-
   .photo-title {
     position: absolute;
-    left: 18px;
-    bottom: 14px;
-    color: #FF5C1F;
-    font-style: italic;
-    font-size: 13px;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    pointer-events: none;
+    left: 14px;
+    bottom: 10px;
+    font: 800 22px/1 var(--font-display);
+    text-shadow: 0 0 10px #000, 0 0 3px #000;
   }
-
-  .contact-photo:hover .photo-title {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
   .contact-body {
-    max-width: 62ch;
+    max-width: 38em;
   }
-
   .lede {
-    margin: 0 0 40px;
-    font-size: 15px;
-    line-height: 1.7;
-    color: #0A0A0A;
+    margin: 0 0 28px;
+    font-size: 19px;
   }
-
+  /* The postbox card from the map: sign-paper panel with the links. */
   .contact-links {
     margin: 0;
-    border-top: 1px solid #E5E5E4;
+    background: var(--sign);
+    color: var(--ink);
+    border-radius: 8px;
+    padding: 6px 18px;
   }
-
   .contact-links > div {
     display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 16px;
-    padding: 14px 0;
-    border-bottom: 1px solid #E5E5E4;
-    font-size: 12px;
+    grid-template-columns: 110px 1fr;
+    gap: 12px;
+    align-items: center;
+    min-height: 48px;
   }
-
-  .contact-links dt,
-  .contact-form label > span {
-    color: #737373;
-    font-weight: 500;
-    letter-spacing: 0.04em;
+  .contact-links > div + div {
+    border-top: 1.5px solid #d9d4c6;
+  }
+  .contact-links dt {
+    font: 800 20px/1 var(--font-display);
     text-transform: uppercase;
-    font-size: 10px;
-    line-height: 18px;
   }
-
   .contact-links dd {
     margin: 0;
+    font-size: 17px;
+    overflow-wrap: anywhere;
   }
-
-  .contact-links a {
-    color: #0A0A0A;
-    text-decoration: underline;
-    text-decoration-color: #E5E5E4;
-    text-underline-offset: 3px;
-    transition: text-decoration-color 0.15s ease;
-  }
-
-  .contact-links a:hover {
-    text-decoration-color: #0A0A0A;
-  }
-
   .contact-form {
-    margin-top: 56px;
+    margin-top: 48px;
     display: grid;
-    gap: 20px;
+    gap: 18px;
   }
-
   .contact-form label {
     display: grid;
     gap: 6px;
   }
-
+  .contact-form label > span {
+    color: var(--muted);
+    font-size: 15px;
+  }
   .contact-form input,
   .contact-form textarea {
     font: inherit;
-    font-size: 14px;
-    color: #0A0A0A;
-    background: #FFFFFF;
-    border: 1px solid #E5E5E4;
-    border-radius: 0;
+    font-weight: 500;
+    color: var(--chalk);
+    background: var(--night-2);
+    border: 1.5px solid #3a4046;
+    border-radius: 7px;
     padding: 10px 12px;
     width: 100%;
-    transition: border-color 0.15s ease;
   }
-
   .contact-form textarea {
     resize: vertical;
     min-height: 140px;
   }
-
   .contact-form input:focus,
   .contact-form textarea:focus {
     outline: none;
-    border-color: #0A0A0A;
+    border-color: var(--chalk);
   }
-
   .contact-form .hp {
     position: absolute;
     left: -10000px;
@@ -321,79 +263,50 @@ const { data } = photo;
     height: 1px;
     overflow: hidden;
   }
-
   .turnstile {
     min-height: 65px;
   }
-
   .form-actions {
     display: flex;
     align-items: center;
     gap: 20px;
     flex-wrap: wrap;
   }
-
   .contact-form button {
-    font: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    color: #F5F5F4;
-    background: #0A0A0A;
+    font: 800 22px/1 var(--font-display);
+    color: #fff;
+    background: var(--signal);
     border: 0;
-    border-radius: 100px;
-    padding: 11px 22px;
+    border-radius: 7px;
+    min-height: 48px;
+    padding: 0 22px;
     cursor: pointer;
-    transition: opacity 0.15s ease;
   }
-
-  .contact-form button:hover {
-    opacity: 0.85;
-  }
-
   .contact-form button:disabled {
     opacity: 0.5;
     cursor: default;
   }
-
   .form-status {
     margin: 0;
-    font-size: 12px;
-    color: #737373;
+    color: var(--muted);
   }
-
   .form-status[data-kind='error'],
   .form-status[data-kind='ok'] {
-    color: #0A0A0A;
+    color: var(--chalk);
   }
-
-  @media (max-width: 767px) {
+  @media (min-width: 800px) {
     .contact-page {
-      padding: 40px 20px 64px;
+      padding-inline: 32px;
     }
-
-    .page-header {
-      margin-bottom: 40px;
-    }
-
+  }
+  @media (max-width: 767px) {
     .contact-grid {
       grid-template-columns: 1fr;
-      gap: 40px;
+      gap: 32px;
     }
-
-    /* Keep the line and links near the top of the screen on phones. */
     .contact-photo img {
-      max-height: 50vh;
+      max-height: 45vh;
       object-fit: cover;
-    }
-
-    .contact-links > div {
-      grid-template-columns: 110px 1fr;
-    }
-  }
-
-  @media (hover: none), (pointer: coarse) {
-    .photo-title {
-      display: none;
     }
   }
 </style>

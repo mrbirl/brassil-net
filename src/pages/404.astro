@@ -3,54 +3,41 @@ import BaseLayout from '../layouts/BaseLayout.astro';
 ---
 
 <BaseLayout title="Not found" description="Page not found." noindex>
-  <div class="nf-page">
-    <div class="page-header">
-      <h1>404</h1>
-      <span class="page-meta">Page not found</span>
-    </div>
-    <p>Nothing here. It may have moved when the site was rebuilt.</p>
-    <p><a href="/photos">Photographs</a> · <a href="/">Home</a></p>
+  <div class="nf">
+    <span class="sign" aria-hidden="true">
+      <span class="sign-ga" lang="ga">Bóthar dúnta</span>
+      <span class="sign-en">Road closed</span>
+      <span class="sign-km">404</span>
+    </span>
+    <h1 class="display">Nothing down this road</h1>
+    <p>It may have moved when the site was rebuilt.</p>
+    <p class="links"><a href="/">Back to the map</a> <a href="/photos/">Photographs</a> <a href="/contact/">Contact</a></p>
   </div>
 </BaseLayout>
 
 <style>
-  .nf-page {
-    max-width: 1280px;
+  .nf {
+    max-width: 1300px;
     margin: 0 auto;
-    padding: 56px 40px 96px;
-    font-size: 14px;
-    line-height: 1.7;
+    padding: 48px 18px;
   }
-
-  .page-header {
+  h1 {
+    font-size: clamp(40px, 8vw, 80px);
+    margin: 24px 0 8px;
+  }
+  .links {
     display: flex;
-    align-items: baseline;
-    gap: 24px;
-    margin-bottom: 48px;
+    flex-wrap: wrap;
+    gap: 4px 22px;
   }
-
-  .page-header h1 {
-    font-size: 11px;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    margin: 0;
+  .links a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
   }
-
-  .page-meta {
-    font-size: 11px;
-    color: #737373;
-    letter-spacing: 0.04em;
-  }
-
-  p { margin: 0 0 12px; }
-
-  a {
-    color: #0A0A0A;
-    text-underline-offset: 3px;
-  }
-
-  @media (max-width: 767px) {
-    .nf-page { padding: 40px 20px 64px; }
+  @media (min-width: 800px) {
+    .nf {
+      padding-inline: 32px;
+    }
   }
 </style>

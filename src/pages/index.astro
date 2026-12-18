@@ -1,370 +1,243 @@
 ---
-import { ClientRouter } from 'astro:transitions';
-import { getCollection } from 'astro:content';
-import { getImage } from 'astro:assets';
-import '../styles/global.css';
+// The map: a model of the west of Ireland you cross by motorbike. Pick a photo and the bike rides
+// to where it was taken. The scene is src/scripts/land/; this page is its HTML, built here so
+// the photos, contact sheet and viewer exist without JavaScript or WebGL too.
+import SiteHead from '../components/SiteHead.astro';
+import { Image, getImage } from 'astro:assets';
+import { photosByPlace, aspect } from '../lib/photos';
+import { APPS_OPEN, CONTACT_EMAIL, CONTACT_LINKS } from '../site';
+import '../styles/fonts.css';
 
-const candidates = await getCollection('photos', ({ data }) => data.heroCandidate && !!data.image);
+const groups = (await photosByPlace()).filter((g) => g.place);
+const shots = groups.flatMap((g) => g.photos.map((photo) => ({ photo, place: g.place! })));
 
-const heroPhotos = await Promise.all(
-  candidates.map(async (photo) => {
-    const img = await getImage({ src: photo.data.image!, width: 1800, format: 'webp', quality: 85 });
-    return { src: img.src, title: photo.data.title, alt: photo.data.description, slug: photo.data.slug };
-  })
+// What the scene needs per photo: slug, title, aspect, place, thumbnail and texture URLs.
+const data = await Promise.all(
+  shots.map(async ({ photo, place }) => {
+    const img = photo.data.image!;
+    const a = aspect(photo);
+    const th = await getImage({ src: img, width: Math.round(160 * a), height: 160, format: 'webp', quality: 72 });
+    const tex = await getImage({ src: img, width: Math.min(1600, img.width), format: 'webp', quality: 80 });
+    return { f: photo.data.slug, t: photo.data.title, a: +a.toFixed(3), p: place.id, th: th.src, tex: tex.src };
+  }),
 );
+const json = JSON.stringify(data).replace(/</g, '\\u003c');
 
-const initialPhoto = heroPhotos[0];
-
-const ogImage = candidates[0]
-  ? new URL((await getImage({ src: candidates[0].data.image!, width: 1200, format: 'jpeg', quality: 80 })).src, Astro.site).href
-  : undefined;
+const share = shots.find((s) => s.photo.data.heroCandidate)?.photo ?? shots[0]?.photo;
+const viewerWidths = (w: number) => [800, 1280, 1920, 2560].filter((x) => x <= w).concat(w <= 800 ? [w] : []);
+const links = [...CONTACT_LINKS];
 ---
 
 <!doctype html>
 <html lang="en">
   <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="description" content="Photography and projects by Cian Brassil." />
-    <link rel="canonical" href="https://brassil.net/" />
-    <meta property="og:site_name" content="brassil.net" />
-    <meta property="og:type" content="website" />
-    <meta property="og:title" content="Cian Brassil" />
-    <meta property="og:description" content="Photography and projects by Cian Brassil." />
-    <meta property="og:url" content="https://brassil.net/" />
-    {ogImage && <meta property="og:image" content={ogImage} />}
-    <meta name="twitter:card" content="summary_large_image" />
-    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
-    <title>brassil.net</title>
-
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      rel="stylesheet"
-      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@1,9..144,400&family=IBM+Plex+Mono:ital,wght@0,400;0,500;1,400&display=swap"
+    <SiteHead
+      title="Cian Brassil"
+      description="Photographs by Cian Brassil, on a model of the west of Ireland you cross by motorbike. Also apps, and how to get in touch."
+      image={share?.data.image}
     />
-
-    <ClientRouter />
+    <noscript>
+      <style>
+        #veil, #dash, #snd, #light { display: none !important; }
+      </style>
+    </noscript>
   </head>
-
   <body>
-    <div class="page">
+    <h1 class="sr">Cian Brassil</h1>
+    <canvas id="land" aria-hidden="true"></canvas>
 
-      <!-- Photo frame -->
-      <div class="photo-frame" id="photo-frame">
-        {initialPhoto && (
-          <>
-            <a class="photo-link" href={`/photos/${initialPhoto.slug}/`}>
-              <img
-                class="photo-img"
-                src={initialPhoto.src}
-                alt={initialPhoto.alt}
-                data-photos={JSON.stringify(heroPhotos)}
-                transition:name={`photo-${initialPhoto.slug}`}
-              />
-            </a>
-            <span class="photo-title" id="photo-title">{initialPhoto.title}</span>
-          </>
-        )}
+    <header>
+      <button id="home" type="button">Cian Brassil</button>
+      <nav>
+        <button id="snd" type="button" aria-pressed="false">Sound</button>
+        <button id="light" type="button">Night</button>
+        <a id="all" href="/photos/">All photos</a>
+      </nav>
+    </header>
+
+    <noscript>
+      <div class="nojs">
+        <p>The map needs JavaScript. Everything else is here:</p>
+        <p><a href="/photos/">Photographs</a> {APPS_OPEN && <a href="/apps/">Apps</a>} <a href="/contact/">Contact</a></p>
       </div>
+    </noscript>
 
-      <!-- Nameplate -->
-      <div class="nameplate">
-
-        <!-- Identity -->
-        <div class="identity">
-          <span class="site-label">
-            <span class="site-dot" aria-hidden="true"></span>
-            brassil.net
-          </span>
-          <h1 class="name-heading">Cian <em>Brassil</em></h1>
-          <p class="tagline">Product manager in Galway.<br />Photographs, small apps, the odd surf forecast.</p>
+    <div id="dash">
+      <div id="card" hidden>
+        <p>
+          <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+          <button id="copy" type="button" data-email={CONTACT_EMAIL}>Copy</button>
+        </p>
+        <p>
+          {links.map((l) => <a href={l.url} target="_blank" rel="me noopener">{l.label}</a>)}
+          <a href="/contact/">Write a message</a>
+        </p>
+      </div>
+      <p id="hint">Pick a photo to ride there, or hold to steer</p>
+      <div id="place" hidden>
+        <p id="shot"></p>
+        <div id="row">
+          <button id="sign" type="button"><span id="ga" lang="ga"></span><span id="en"></span><span id="km"></span></button>
+          {APPS_OPEN ? (
+            <button id="enter" type="button" hidden>Go inside</button>
+          ) : (
+            <button id="enter" type="button" hidden data-closed aria-disabled="true">Opening soon</button>
+          )}
         </div>
-
-        <!-- Door 01 -->
-        <a href="/photos" class="door door-first">
-          <span class="door-num">01</span>
-          <span class="door-title">Photographs <span class="door-arrow">↗</span></span>
-          <span class="door-sub">Gallery</span>
-        </a>
-
-        <!-- Door 02 -->
-        <a href="/contact" class="door">
-          <span class="door-num">02</span>
-          <span class="door-title">Contact <span class="door-arrow">↗</span></span>
-          <span class="door-sub">Links, and how to reach me</span>
-        </a>
-        <!-- Apps and CV doors removed until those pages exist (see TODO.md). -->
-
-        <!-- Footer row -->
-        <div class="nameplate-footer">
-          <span>© 2026</span>
-          <span>Galway · Ireland</span>
-        </div>
-
+      </div>
+      <div id="tabs" role="group" aria-label="Where to">
+        <button type="button" data-t="photos" aria-pressed="true">Photos</button>
+        <button type="button" data-t="apps" aria-pressed="false">Apps</button>
+        <button type="button" data-t="contact" aria-pressed="false">Contact</button>
+      </div>
+      <div id="strip" role="group" aria-label="Photos, in the order of the road">
+        {data.map((d, i) => (
+          <button type="button" class={i && d.p !== data[i - 1].p ? 'new' : undefined} aria-label={`${d.t}, ${shots[i].place.en}`}>
+            <img src={d.th} alt="" width={Math.round(62 * d.a)} height="62" loading={i < 9 ? 'eager' : 'lazy'} decoding="async" />
+          </button>
+        ))}
       </div>
     </div>
 
-    <script>
-      // astro:page-load fires on every client-side navigation (and initial load),
-      // so listeners are re-attached when navigating back to this page.
-      document.addEventListener('astro:page-load', () => {
-        const frame = document.getElementById('photo-frame');
-        const titleEl = document.getElementById('photo-title');
-        if (!frame || !titleEl) return;
+    <div id="veil"><span aria-hidden="true">Cian Brassil</span></div>
 
-        const isCoarse = window.matchMedia('(hover: none), (pointer: coarse)').matches;
-        if (!isCoarse) {
-          frame.addEventListener('mouseenter', () => titleEl.classList.add('is-hovered'));
-          frame.addEventListener('mouseleave', () => titleEl.classList.remove('is-hovered'));
-        }
-      });
+    <dialog id="grid" aria-label="All photos">
+      <button class="x" type="button">Close</button>
+      <div class="in">
+        {groups.map((g) => (
+          <>
+            <h2>{g.place!.en}</h2>
+            <div class="set">
+              {g.photos.map((p) => (
+                <button type="button" aria-label={p.data.title} style={`flex-grow:${aspect(p).toFixed(3)}`}>
+                  <Image src={p.data.image!} alt={p.data.title} widths={[240, 480]} sizes="(min-width: 800px) 300px, 170px" loading="lazy" />
+                </button>
+              ))}
+            </div>
+          </>
+        ))}
+      </div>
+      <footer>
+        <a href={`mailto:${CONTACT_EMAIL}`}>{CONTACT_EMAIL}</a>
+        {links.map((l) => <a href={l.url} target="_blank" rel="me noopener">{l.label}</a>)}
+        {APPS_OPEN && <a href="/apps/">Apps</a>}
+        <a href="/contact/">Contact</a>
+      </footer>
+    </dialog>
+
+    <dialog id="view" aria-label="Photo viewer">
+      <button class="x" type="button">Close</button>
+      <button class="nav" id="prev" type="button" aria-label="Previous photo" style="left:8px">‹</button>
+      <button class="nav" id="next" type="button" aria-label="Next photo" style="right:8px">›</button>
+      <div id="pages" tabindex="0">
+        {shots.map(({ photo, place }) => (
+          <figure>
+            <Image src={photo.data.image!} alt={photo.data.description} widths={viewerWidths(photo.data.image!.width)} sizes="100vw" loading="lazy" decoding="async" />
+            <figcaption>
+              <b>{photo.data.title}</b>
+              {place.en} · <a href={`/photos/${photo.data.slug}/`}>About this photo</a>
+            </figcaption>
+          </figure>
+        ))}
+      </div>
+    </dialog>
+
+    <script type="application/json" id="shots-data" is:inline set:html={json} />
+    <script>
+      import '../scripts/land/app.js';
     </script>
   </body>
 </html>
 
-<style>
-  /* ---- Reset & base ---- */
-  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+<style is:global>
+  :root { color-scheme: light; --sign: #fbfaf5; --ink: #14171a; }
+  * { box-sizing: border-box; min-width: 0; }
+  html, body { height: 100%; margin: 0; background: #e9a572; overflow: hidden; overscroll-behavior: none; }
+  body { color: #fff; font: 600 16px/1.35 Hanken, 'Helvetica Neue', Arial, sans-serif; -webkit-tap-highlight-color: transparent; -webkit-user-select: none; user-select: none; }
+  button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+  a { color: inherit; }
+  :focus-visible { outline: 3px solid #fff; outline-offset: 2px; border-radius: 4px; }
+  [hidden] { display: none !important; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  #land { position: fixed; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
 
-  html, body {
-    height: 100%;
-    background: #F5F5F4;
-    color: #0A0A0A;
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    -webkit-font-smoothing: antialiased;
+  header { position: fixed; z-index: 3; top: 0; left: 0; right: 0; display: flex; justify-content: space-between; align-items: center; padding: calc(8px + env(safe-area-inset-top, 0px)) 18px 0; pointer-events: none; text-shadow: 0 1px 10px #000a, 0 0 4px #0008; }
+  header::before { content: ''; position: absolute; inset: 0 0 -34px; z-index: -1; background: linear-gradient(#0e1c2a80, #0e1c2a00); pointer-events: none; }
+  header > * { pointer-events: auto; }
+  header nav { display: flex; gap: 20px; }
+  header button, header a { min-height: 44px; min-width: 44px; display: inline-flex; align-items: center; text-decoration: none; }
+  #home { font: 800 25px/44px Shoulders, Impact, sans-serif; }
+  #dash { position: fixed; z-index: 3; left: 0; right: 0; bottom: 0; padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)); pointer-events: none; display: grid; gap: 10px; }
+  #row { display: flex; align-items: flex-end; gap: 10px; padding: 0 14px; }
+  /* the cast-iron Irish road sign: Irish in italics above, English in capitals */
+  #sign { pointer-events: auto; background: var(--sign); color: var(--ink); border: 2.5px solid var(--ink); outline: 3px solid var(--sign); border-radius: 7px; padding: 5px 12px 6px; display: grid; grid-template-columns: minmax(0, auto) auto; column-gap: 14px; align-items: end; max-width: 100%; text-align: left; box-shadow: 0 3px 16px #0005; margin: 3px; }
+  #ga { font: italic 600 15px/1.2 Hanken, Arial, sans-serif; }
+  #en { font: 800 27px/1 Shoulders, Impact, sans-serif; text-transform: uppercase; grid-row: 2; }
+  #km { font: 800 27px/1 Shoulders, Impact, sans-serif; grid-row: 2; }
+  #shot { margin: 0 0 4px 17px; font-size: 17px; text-shadow: 0 1px 8px #0009, 0 0 3px #0008; min-height: 23px; }
+  #tabs { pointer-events: auto; justify-self: start; margin: 0 14px; display: flex; padding: 3px; gap: 2px; background: #1b1f22e6; border: 1.5px solid #3a4046; border-radius: 10px; box-shadow: 0 3px 14px #0005; }
+  #tabs button { min-height: 40px; padding: 0 15px; border-radius: 7px; color: #c9d1d6; font-size: 15px; }
+  #tabs [aria-pressed='true'] { background: #fbfaf5; color: #14171a; }
+  #enter { pointer-events: auto; align-self: stretch; margin: 3px 0; padding: 0 18px; border-radius: 7px; background: #c8202c; color: #fff; font: 800 22px/1 Shoulders, Impact, sans-serif; box-shadow: 0 3px 16px #0005; }
+  #enter[data-closed] { background: var(--sign); color: var(--ink); border: 2.5px solid var(--ink); cursor: default; }
+  #card { pointer-events: auto; margin: 0 14px; justify-self: start; background: var(--sign); color: var(--ink); border-radius: 8px; padding: 8px 16px; box-shadow: 0 3px 16px #0005; max-width: calc(100% - 28px); }
+  #card p { margin: 0; display: flex; align-items: center; gap: 4px 18px; flex-wrap: wrap; }
+  #card p + p { border-top: 1.5px solid #d9d4c6; margin-top: 4px; padding-top: 2px; }
+  #card a { min-height: 40px; display: flex; align-items: center; font-size: 17px; text-underline-offset: 4px; overflow-wrap: anywhere; }
+  #copy { min-height: 36px; padding: 0 12px; border: 1.5px solid var(--ink); border-radius: 6px; font-size: 14px; }
+  #hint { margin: 0; padding: 0 18px; text-shadow: 0 1px 8px #0009, 0 0 3px #0008; transition: opacity 0.5s; }
+  .gone { opacity: 0 !important; visibility: hidden; }
+  #strip { pointer-events: auto; display: flex; gap: 6px; overflow-x: auto; padding: 4px 14px 14px; scrollbar-width: none; scroll-padding: 0 40vw; overscroll-behavior-x: contain; -webkit-overflow-scrolling: touch; }
+  #strip::-webkit-scrollbar { display: none; }
+  #strip button { flex: none; height: 62px; border-radius: 3px; overflow: hidden; border: 2px solid #ffffffb0; background: #4a443c; transition: transform 0.25s, border-color 0.25s; box-shadow: 0 2px 8px #0004; }
+  #strip button + button.new { margin-left: 12px; }
+  #strip img { display: block; height: 100%; width: auto; pointer-events: none; }
+  #strip [aria-current='true'] { border-color: #fff; border-width: 3px; transform: translateY(-7px); }
+  #veil { position: fixed; inset: 0; z-index: 2; background: #e9a572; display: grid; place-content: center; font: 800 36px/1 Shoulders, Impact, sans-serif; transition: opacity 0.9s; pointer-events: none; }
+  .nojs { position: fixed; inset: auto 0 0; z-index: 3; padding: 18px; background: #12161a; }
+  .nojs p { margin: 0 0 8px; }
+  .nojs a { margin-right: 18px; }
+  @media (min-width: 800px) {
+    header { padding-inline: 32px; padding-top: 16px; }
+    #row, #strip { padding-inline: 30px; }
+    #hint { padding-inline: 36px; }
+    #tabs, #card { margin-inline: 30px; }
+    #shot { margin-left: 34px; }
+    #strip button { height: 78px; }
+    #en, #km { font-size: 36px; }
+    #ga { font-size: 18px; }
   }
-
-  /* ---- Page wrapper ---- */
-  .page {
-    display: flex;
-    flex-direction: column;
-    height: 100dvh;
-    min-height: 100vh; /* fallback */
-  }
-
-  /* ---- Photo frame ---- */
-  .photo-frame {
-    flex: 1 1 auto;
-    position: relative;
-    margin: 32px 32px 0;
-    overflow: hidden;
-  }
-
-  .photo-link {
-    display: block;
-    width: 100%;
-    height: 100%;
-  }
-
-  .photo-img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-    display: block;
-  }
-
-  /* Photo title — accent, bottom-left, hover-reveal */
-  .photo-title {
-    position: absolute;
-    left: 22px;
-    bottom: 18px;
-    color: #FF5C1F;
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-style: italic;
-    font-weight: 400;
-    font-size: 14px;
-    letter-spacing: 0.01em;
-    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.6);
-    opacity: 0;
-    transform: translateY(4px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-    pointer-events: none;
-  }
-
-  .photo-title.is-hovered {
-    opacity: 1;
-    transform: translateY(0);
-  }
-
   @media (prefers-reduced-motion: reduce) {
-    .photo-title { transition: none; }
+    *, *::before { transition: none !important; animation: none !important; }
   }
 
-  /* ---- Nameplate ---- */
-  .nameplate {
-    flex: 0 0 auto;
-    padding: 36px 40px 28px;
-    display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: auto auto;
-    gap: 0 32px;
-    align-items: end;
+  dialog { border: 0; padding: 0; margin: 0; width: 100%; height: 100%; max-width: none; max-height: none; color: #fff; background: #12161a; }
+  .x { position: fixed; z-index: 3; top: calc(8px + env(safe-area-inset-top, 0px)); right: 18px; min-height: 44px; min-width: 44px; text-shadow: 0 0 10px #000, 0 0 3px #000; }
+  #grid { overflow-y: auto; }
+  #grid footer { display: flex; flex-wrap: wrap; gap: 4px 22px; max-width: 1300px; margin: 0 auto; padding: 0 16px 48px; }
+  #grid footer a { min-height: 44px; display: flex; align-items: center; }
+  #grid .in { padding: calc(60px + env(safe-area-inset-top, 0px)) 16px 40px; max-width: 1300px; margin: auto; }
+  #grid h2 { font: 800 26px/1 Shoulders, Impact, sans-serif; margin: 26px 0 10px; }
+  #grid h2:first-child { margin-top: 0; }
+  .set { display: flex; flex-wrap: wrap; gap: 6px; }
+  .set button { height: 108px; flex: 1 1 auto; overflow: hidden; max-width: 100%; }
+  .set::after { content: ''; flex: 20 1 0; }
+  .set img { height: 100%; width: 100%; object-fit: cover; display: block; background: #27303a; }
+  @media (min-width: 800px) {
+    .set button { height: 190px; }
+    #grid .in { padding-inline: 32px; }
+    .x { right: 32px; }
   }
-
-  /* ---- Identity block ---- */
-  .identity {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-  }
-
-  .site-label {
-    display: inline-flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #737373;
-  }
-
-  .site-dot {
-    display: inline-block;
-    width: 6px;
-    height: 6px;
-    background: #0A0A0A;
-    flex-shrink: 0;
-  }
-
-  .name-heading {
-    font-family: 'Fraunces', Georgia, serif;
-    font-weight: 400;
-    font-size: clamp(30px, 3.4vw, 46px);
-    line-height: 1.05;
-    letter-spacing: -0.025em;
-  }
-
-  .name-heading em {
-    font-style: italic;
-  }
-
-  .tagline {
-    color: #737373;
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 12px;
-    line-height: 1.6;
-    max-width: 34ch;
-  }
-
-  /* ---- Doors ---- */
-  .door {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    text-decoration: none;
-    color: inherit;
-    padding-top: 18px;
-    border-top: 1px solid #E5E5E4;
-    transition: border-color 0.2s ease;
-    cursor: pointer;
-  }
-
-  /* Two doors on a four-column grid: identity in col 1, doors in cols 3–4. */
-  .door-first {
-    grid-column: 3;
-  }
-
-  .door:hover {
-    border-top-color: #0A0A0A;
-  }
-
-  .door-num {
-    font-size: 10px;
-    font-weight: 500;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: #737373;
-  }
-
-  .door-title {
-    font-weight: 500;
-    font-size: 20px;
-    letter-spacing: -0.02em;
-    line-height: 1.1;
-    color: #0A0A0A;
-  }
-
-  .door-arrow {
-    display: inline-block;
-    margin-left: 10px;
-    transition: transform 0.2s ease;
-  }
-
-  .door:hover .door-arrow {
-    transform: translate(2px, -2px);
-  }
-
-  .door-sub {
-    color: #737373;
-    font-size: 12px;
-    line-height: 1.5;
-  }
-
-  /* ---- Nameplate footer row ---- */
-  .nameplate-footer {
-    grid-column: 1 / -1;
-    margin-top: 20px;
-    display: flex;
-    justify-content: space-between;
-    font-size: 10px;
-    font-weight: 500;
-    color: #737373;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    border-top: 1px solid #E5E5E4;
-    padding-top: 14px;
-  }
-
-  /* ---- Mobile ---- */
-  @media (max-width: 639px) {
-    .photo-frame {
-      margin: 16px 16px 0;
-      flex: 0 0 auto;
-      aspect-ratio: 4/5;
-    }
-
-    .nameplate {
-      padding: 24px 20px 20px;
-      grid-template-columns: 1fr 1fr;
-      gap: 0 20px;
-    }
-
-    /* Identity spans both columns on mobile */
-    .identity {
-      grid-column: 1 / -1;
-      margin-bottom: 20px;
-    }
-
-    .name-heading {
-      font-size: clamp(26px, 7vw, 36px);
-    }
-
-    .door-num {
-      display: none;
-    }
-
-    .door-first {
-      grid-column: auto;
-    }
-
-    .door {
-      padding-top: 14px;
-    }
-
-    .door-title {
-      font-size: 16px;
-    }
-  }
-
-  @media (max-width: 479px) {
-    .nameplate {
-      grid-template-columns: 1fr;
-    }
-
-    .door-title {
-      font-size: 18px;
-    }
+  #view { overflow: hidden; }
+  #pages { display: flex; height: 100%; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; }
+  #pages::-webkit-scrollbar { display: none; }
+  #pages figure { flex: none; width: 100%; height: 100%; margin: 0; scroll-snap-align: center; scroll-snap-stop: always; display: grid; place-items: center; position: relative; }
+  #pages img { max-width: 100%; max-height: 100%; width: auto; height: auto; object-fit: contain; display: block; }
+  #pages figcaption { position: absolute; left: 18px; bottom: calc(16px + env(safe-area-inset-bottom, 0px)); text-shadow: 0 0 10px #000, 0 0 3px #000; }
+  #pages figcaption a { text-underline-offset: 4px; }
+  #pages b { display: block; font: 800 28px/1.05 Shoulders, Impact, sans-serif; }
+  .nav { position: fixed; top: 50%; z-index: 3; width: 52px; height: 64px; margin-top: -32px; text-shadow: 0 0 10px #000; font-size: 30px; }
+  @media (pointer: coarse) {
+    .nav { display: none; }
   }
 </style>

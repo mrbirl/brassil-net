@@ -1,6 +1,8 @@
 ---
 title: "Manhattan Bridge and Square"
 slug: "manhattan-bridge-and-square"
+place: newyork
+order: 17
 description: "The ominous looking One Manhattan Square, overshadowing Manhattan Bridge on a foggy morning."
 image: ./photo.jpg
 featured: false

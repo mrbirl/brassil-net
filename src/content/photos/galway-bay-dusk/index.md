@@ -1,6 +1,8 @@
 ---
 title: "Galway Bay Dusk"
 slug: "galway-bay-dusk"
+place: galwaybay
+order: 2
 description: "Blackrock, Salthill at Dusk."
 image: ./photo.jpg
 featured: false

@@ -1,6 +1,8 @@
 ---
 title: "Master of the Seas"
 slug: "master-of-the-seas"
+place: nz
+order: 24
 description: "An albatross glides low, just off the coast of New Zealand's south island."
 image: ./photo.jpg
 featured: false

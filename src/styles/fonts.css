@@ -1,0 +1,28 @@
+/* Self-hosted fonts (SIL Open Font License, see public/fonts/README.md).
+   "Shoulders" is the road-sign display face, "Hanken" is everything else. */
+@font-face {
+  font-family: Shoulders;
+  src: url(/fonts/shoulders.woff2) format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+@font-face {
+  font-family: Hanken;
+  src: url(/fonts/hanken.woff2) format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+:root {
+  --night: #12161a;
+  --night-2: #1b1f22;
+  --chalk: #f3f1ea;
+  --muted: #9aa3a9;
+  --rim: #2f363c;
+  --sign: #fbfaf5;
+  --ink: #14171a;
+  --signal: #c8202c;
+  --dusk: #e9a572;
+  --font-display: Shoulders, Impact, sans-serif;
+  --font-sans: Hanken, 'Helvetica Neue', Arial, sans-serif;
+}

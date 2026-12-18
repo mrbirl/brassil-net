@@ -1,6 +1,8 @@
 ---
 title: "Galway Bay Blue"
 slug: "galway-bay-blue"
+place: galwaybay
+order: 3
 description: "One of those glassy, glorious days when nowhere beats Galway Bay."
 image: ./photo.jpg
 featured: false

@@ -1,10 +1,11 @@
 import type { APIRoute } from 'astro';
 import { getCollection } from 'astro:content';
+import { APPS_OPEN } from '../site';
 
 // Hand-rolled sitemap: a few lines, so no @astrojs/sitemap dependency.
 export const GET: APIRoute = async ({ site }) => {
   const photos = await getCollection('photos', ({ data }) => data.available);
-  const paths = ['/', '/photos/', '/contact/', ...photos.map((p) => `/photos/${p.data.slug}/`)];
+  const paths = ['/', '/photos/', ...(APPS_OPEN ? ['/apps/'] : []), '/contact/', ...photos.map((p) => `/photos/${p.data.slug}/`)];
   const urls = paths
     .map((path) => `  <url><loc>${new URL(path, site).href}</loc></url>`)
     .join('\n');

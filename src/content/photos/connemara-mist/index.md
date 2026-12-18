@@ -1,6 +1,8 @@
 ---
 title: "Connemara Mist"
 slug: "connemara-mist"
+place: clare
+order: 9
 description: "The mountains of Connemara, seen from Clare Island on an Autumn afternoon."
 image: ./photo.jpg
 featured: false

@@ -1,6 +1,8 @@
 ---
 title: "NYC Escape"
 slug: "nyc-escape"
+place: newyork
+order: 21
 description: "Technocolor views from a sunny evening in Manhattan, NYC."
 image: ./photo.jpg
 featured: false

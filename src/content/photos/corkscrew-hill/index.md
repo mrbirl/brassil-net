@@ -1,6 +1,8 @@
 ---
 title: "Corkscrew Hill"
 slug: "corkscrew-hill"
+place: burren
+order: 5
 description: "Winding it's way up through the Burren, the Corksrew Hill is fun on motorbike and unmistakeable from above."
 image: ./photo.jpg
 featured: false

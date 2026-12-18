@@ -1,6 +1,8 @@
 ---
 title: "Burren From Above"
 slug: "burren-from-above"
+place: burren
+order: 4
 description: "The endless rocky views of the Burren, Co. Clare."
 image: ./photo.jpg
 featured: false

@@ -13,8 +13,6 @@
 /cart                                   /photos           302
 /search                                 /photos           302
 
-# CV and Apps are hidden until launch (see TODO.md). Send stray links home.
+# CV is hidden until it is ready (see TODO.md). Send stray links home.
 /cv                                     /                 302
 /cv/                                    /                 302
-/apps                                   /                 302
-/apps/                                  /                 302

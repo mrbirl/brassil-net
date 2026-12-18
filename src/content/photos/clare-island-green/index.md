@@ -1,6 +1,8 @@
 ---
 title: "Clare Island Green"
 slug: "clare-island-green"
+place: clare
+order: 10
 description: "The sunny hills of Clare Island. Irelands west coast islands are some of the most beautiful places in the world when the sun shines (and often even when it doesn't)."
 image: ./photo.jpg
 featured: false

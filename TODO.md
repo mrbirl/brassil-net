@@ -9,13 +9,29 @@ Scope for launch 1: view-only photos + Contact. No print sales (shelved). CV and
 - Domain migration off AWS in progress — see "Domains" below. Registrar is still Amazon for all of them until the transfers complete.
 - Unchecked items below are open; anything needing Cian's input is marked **Cian**.
 
+## Redesign: the map (branch `redesign`, December 2026)
+The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; interior pages restyled to match. See `DESIGN.md`.
+- [x] Scene ported to `src/scripts/land/` on npm `three@0.160.1`; assets bundled and fingerprinted
+- [x] Photos join the map by `place:` + `order:` frontmatter (`src/data/places.ts`); textures and thumbnails from `astro:assets`
+- [x] Strip, contact sheet and viewer built as HTML at build time; plain links without JavaScript; contact sheet if no WebGL
+- [x] Addresses `/#<photo-slug>`, `/#apps`, `/#contact`; Back rides back to the previous place
+- [x] Idle throttle: ~10 fps after 8 s with nothing moving
+- [x] Self-hosted fonts (Big Shoulders Display, Hanken Grotesk); Google Fonts and `ClientRouter` removed
+- [x] `/photos`, `/photos/[slug]` (prev/next, "See it on the map"), `/contact`, `/404` restyled; `/apps` back, from the `apps` collection
+- [ ] **Cian:** review the PR preview deployment on phone and desktop (the in-app preview renders 3D in software, so ride speed and frame rate there are not representative)
+- [x] LinkedIn URL `linkedin.com/in/brassil` confirmed (2026-12-18)
+- [x] Apps shed closed for now (`APPS_OPEN = false` in `src/site.ts`): the workshop says "Opening soon", `/apps` shows a closed sign and is noindex, Apps is out of the nav and sitemap. SurfTracker is not live; its entry is kept for later
+- [x] Map terrain data: Cian is happy no attribution is needed (2026-12-18)
+- [ ] Lighthouse on `/` (mobile) and on a photo page; check the map on a mid-range Android phone
+- [ ] Merge to `main` when happy (Cloudflare deploys on merge)
+
 ## Launch 1: get the site live
 
 ### Photo detail page (`src/pages/photos/[slug].astro`)
 - [x] Render `longDescription` if present, else `description`
 - [x] View-only: no prices, no print CTA (`printOptions`/`priceEUR` kept in frontmatter, not displayed)
 - [x] Hero letterbox uses the page background instead of a black band
-- [ ] **Cian:** title font (Fraunces, always accent orange — `DESIGN.md` otherwise reserves accent for hover): kept for now; revisit if it still feels off
+- [x] ~~Title font question (Fraunces/orange)~~: obsolete after the redesign
 
 ### Hide CV and Apps
 - [x] Homepage doors are now Photographs + Contact (was About)
@@ -27,7 +43,7 @@ Scope for launch 1: view-only photos + Contact. No print sales (shelved). CV and
 - [x] Layout: photo, short line, links, form; `/about` and `/pages/about` 301 to `/contact`
 - [x] `functions/api/contact.ts`: Zod validation, honeypot, Turnstile, send via Cloudflare Email Service REST API
 - [x] SPF (`v=spf1 include:_spf.google.com ~all`) and DMARC (`p=none`) added to brassil.net, so Email Sending onboarding does not add its default `p=reject`
-- [ ] **Cian:** the short line (`TODO:` in the file), which photo (`PHOTO_SLUG`, currently `galway-bay-dusk`), LinkedIn URL (`CONTACT_LINKS` in `src/site.ts`)
+- [ ] **Cian:** the short line (`TODO:` in the file), which photo (`PHOTO_SLUG`, currently `galway-bay-dusk`). LinkedIn: see Redesign above
 - [ ] **Cian (dashboard):** Email Service → onboard `brassil.net` as a sending domain; verify `cian@brassil.net` as a destination address
 - [ ] **Cian (dashboard):** Turnstile → add widget for `brassil.net` (+ `brassil-net.pages.dev`, `localhost`); put the site key in `src/site.ts` `TURNSTILE_SITE_KEY`
 - [ ] **Cian (dashboard):** API token with Email Sending: Edit; then in Pages → brassil-net → Settings → Variables and Secrets add `TURNSTILE_SECRET_KEY`, `CF_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN` (as secrets), and redeploy
@@ -64,14 +80,14 @@ Keep: brassil.net, birdleaf.io, clouddock.co, givepact.org, westcoastsurfer.com.
 - [ ] Consider Google Workspace DKIM for brassil.net, then tighten DMARC from `p=none`
 - [ ] Enable Cloudflare Web Analytics (optional)
 - [ ] Lighthouse/Core Web Vitals pass, mobile check
-- [ ] Add more `heroCandidate: true` photos (currently 1 of 25) — and decide if the hero should rotate per visit (needs a few lines of client JS; static build otherwise always shows the first)
+- [ ] `heroCandidate` now only picks the homepage's social-share image (the hero photo is gone). Keep it, or replace it with a single `shareImage` setting
 
 ## Later
 - [ ] **Bring back CV** (decide: plain page, PDF, or both). Steps in `CLAUDE.md` → "Hidden until ready"
-- [ ] **Bring back Apps** index once there is at least one app to list. Same steps
+- [ ] **Open the apps shed**: `/apps` and the map's workshop exist (redesign) but are closed. When there's an app to show, set `APPS_OPEN = true` in `src/site.ts` and check the entries in `src/content/apps/`
 - [ ] Add `location` and `dateTaken` to photos; gallery ordering then follows date
-- [ ] Related photos on the detail page
-- [ ] Self-host Fraunces and IBM Plex Mono instead of loading from Google Fonts
+- [x] Related photos on the detail page: prev/next along the road (redesign)
+- [x] Self-host fonts (redesign: Big Shoulders Display + Hanken Grotesk)
 - [ ] Remove `imageUrl/imageWidth/imageHeight` from the photo schema (all photos are local files now)
 - [ ] Decide whether to archive Shopify product history anywhere
 
@@ -80,4 +96,4 @@ Not planned in the medium term. If revived, see `CLAUDE.md` → "Print-ordering 
 
 ## Known quirks
 - Browserslist warns that caniuse-lite data is old during `pnpm build`; harmless.
-- Gallery ordering is alphabetical by folder name until photos get `order` or `dateTaken`.
+- Gallery and map order follow `order` in each photo's frontmatter (the order of the road).

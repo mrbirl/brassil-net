@@ -1,6 +1,8 @@
 ---
 title: "King of the Burren"
 slug: "king-of-the-burren"
+place: burren
+order: 7
 description: "A wild goat sussing me out in the Burren, Co. Clare."
 image: ./photo.jpg
 featured: false

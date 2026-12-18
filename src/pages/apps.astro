@@ -1,0 +1,131 @@
+---
+// The workshop on the map leads here. One card per file in src/content/apps/.
+// While APPS_OPEN is false (src/site.ts) the shed is shut: a sign, no cards, not indexed.
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { APPS_OPEN } from '../site';
+
+const rank = { live: 0, wip: 1, archived: 2 } as const;
+const apps = (await getCollection('apps')).sort(
+  (a, b) =>
+    rank[a.data.status] - rank[b.data.status] ||
+    (b.data.launchedAt?.getTime() ?? 0) - (a.data.launchedAt?.getTime() ?? 0) ||
+    a.data.name.localeCompare(b.data.name),
+);
+const label = { live: '', wip: 'In the works', archived: 'Archived' };
+---
+
+<BaseLayout title="Apps" description="Apps and side projects by Cian Brassil." noindex={!APPS_OPEN}>
+  <div class="workshop">
+    <a class="back" href="/#apps">← Back on the road</a>
+    <h1 class="display">Apps</h1>
+    {!APPS_OPEN ? (
+      <>
+        <span class="sign closed">
+          <span class="sign-ga" lang="ga">Ag oscailt go luath</span>
+          <span class="sign-en">Opening soon</span>
+        </span>
+        <p class="note">The shed's shut for now. Apps and side projects will live here once there's something worth showing.</p>
+      </>
+    ) : (
+      <>
+        <p class="note">Things I've built, mostly to scratch my own itch.</p>
+        {apps.length === 0 && <p class="note">Nothing on the bench yet.</p>}
+      </>
+    )}
+    {APPS_OPEN && <div class="cards">
+      {apps.map((app, i) => (
+        <a class="card" href={app.data.url} target="_blank" rel="noopener" style={`--tilt:${i % 2 ? 1 : -1.2}deg`}>
+          <b class="display">{app.data.name}</b>
+          <span>{app.data.description}</span>
+          {label[app.data.status] && <small>{label[app.data.status]}</small>}
+        </a>
+      ))}
+    </div>}
+  </div>
+</BaseLayout>
+
+<style is:global>
+  /* Inside the workshop: warm light, pegboard dots. Only on this page. */
+  html {
+    background: radial-gradient(ellipse 70% 55% at 50% 0%, #6b4a26 0%, #2a2018 62%) fixed, #2a2018;
+    color: #f5ecd9;
+  }
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    background: radial-gradient(circle, #0003 1.6px, transparent 2px) 0 0 / 22px 22px;
+  }
+</style>
+
+<style>
+  .workshop {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 16px 20px 48px;
+  }
+  .back {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
+    font-weight: 650;
+  }
+  h1 {
+    font-size: clamp(56px, 14vw, 120px);
+    line-height: 0.95;
+    margin: 20px 0 8px;
+  }
+  .closed {
+    margin: 8px 3px 22px;
+    transform: rotate(-1.5deg);
+  }
+  .note {
+    margin: 0 0 28px;
+    color: #d8c8a8;
+    max-width: 34em;
+  }
+  .cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+  }
+  .card {
+    display: block;
+    background: #f2ead6;
+    color: #1d2023;
+    text-decoration: none;
+    border-radius: 6px;
+    padding: 18px 20px;
+    box-shadow: 0 10px 30px #0006;
+    transform: rotate(var(--tilt));
+    border-top: 10px solid var(--signal);
+    transition: transform 0.2s;
+  }
+  .card b {
+    display: block;
+    font-size: 34px;
+  }
+  .card span {
+    display: block;
+    margin-top: 6px;
+  }
+  .card small {
+    display: inline-block;
+    margin-top: 10px;
+    font-size: 13px;
+    border: 1.5px solid #1d2023;
+    border-radius: 5px;
+    padding: 1px 7px;
+  }
+  .card:hover,
+  .card:focus-visible {
+    transform: rotate(0);
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      transition: none;
+    }
+  }
+</style>

@@ -1,6 +1,8 @@
 ---
 title: "Sydney Local"
 slug: "sydney-local"
+place: sydney
+order: 22
 description: "A humpback whale dives again in Sydney, NSW."
 image: ./photo.jpg
 featured: false

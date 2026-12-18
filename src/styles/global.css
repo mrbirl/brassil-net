@@ -1,29 +1,66 @@
+@import './fonts.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-:root {
-  --color-background: #F5F5F4;
-  --color-surface:    #FFFFFF;
-  --color-ink:        #0A0A0A;
-  --color-muted:      #737373;
-  --color-rim:        #E5E5E4;
-  --color-accent:     #FF5C1F;
-}
-
+/* Interior pages (everything but the map on /): the photo viewer's dark room, with
+   road-sign type. Tokens are in fonts.css and tailwind.config.mjs. See DESIGN.md. */
 @layer base {
   html {
-    background-color: var(--color-background);
-    color: var(--color-ink);
+    background-color: var(--night);
+    color: var(--chalk);
+    color-scheme: dark;
   }
 
   body {
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-weight: 400;
+    font-family: var(--font-sans);
+    font-weight: 500;
+    font-size: 16px;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
+  a {
+    color: inherit;
+    text-underline-offset: 4px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--chalk);
+    outline-offset: 2px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  /* The cast-iron Irish road sign: Irish in italics above, English in capitals, distance on the right. */
+  .sign {
+    display: inline-grid;
+    grid-template-columns: minmax(0, auto) auto;
+    column-gap: 14px;
+    align-items: end;
+    background: var(--sign);
+    color: var(--ink);
+    border: 2.5px solid var(--ink);
+    outline: 3px solid var(--sign);
+    margin: 3px;
+    border-radius: 7px;
+    padding: 5px 12px 6px;
+    text-decoration: none;
+  }
+  .sign-ga {
+    font: italic 600 15px/1.2 var(--font-sans);
+  }
+  .sign-en,
+  .sign-km {
+    grid-row: 2;
+    font: 800 27px/1 var(--font-display);
+    text-transform: uppercase;
+  }
+  .display {
+    font-family: var(--font-display);
+    font-weight: 800;
+    line-height: 1;
   }
 }

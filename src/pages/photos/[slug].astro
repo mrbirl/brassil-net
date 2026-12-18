@@ -1,144 +1,117 @@
 ---
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
-import { getCollection } from 'astro:content';
 import type { GetStaticPaths } from 'astro';
+import { photosInOrder, placeOf, type Photo } from '../../lib/photos';
+import { placeKm } from '../../data/places';
 
-export const getStaticPaths: GetStaticPaths = async () => {
-  const photos = await getCollection('photos', ({ data }) => data.available);
-  return photos.map((photo) => ({
+export const getStaticPaths = (async () => {
+  const photos = await photosInOrder();
+  return photos.map((photo, i) => ({
     params: { slug: photo.data.slug },
-    props: { photo },
+    props: { photo, prev: photos[i - 1], next: photos[i + 1] },
   }));
-};
+}) satisfies GetStaticPaths;
 
-const { photo } = Astro.props;
+const { photo, prev, next } = Astro.props as { photo: Photo; prev?: Photo; next?: Photo };
 const { data } = photo;
-
-const dateFormatted = data.dateTaken
-  ? data.dateTaken.toLocaleDateString('en-IE', { month: 'long', year: 'numeric' })
-  : null;
+const place = placeOf(photo);
+const image = data.image!;
+const dateFormatted = data.dateTaken ? data.dateTaken.toLocaleDateString('en-IE', { month: 'long', year: 'numeric' }) : null;
+const widths = [640, 960, 1280, 1920, 2560].filter((w) => w <= image.width);
 ---
 
-<BaseLayout title={data.title} description={data.description} image={data.image}>
-  <div class="detail-page">
-
-    <!-- Hero photo -->
-    <div class="hero-wrap">
-      {data.image ? (
-        <Image
-          src={data.image}
-          alt={data.description}
-          width={data.image.width}
-          height={data.image.height}
-          class="hero-img"
-          loading="eager"
-          transition:name={`photo-${data.slug}`}
-        />
-      ) : data.imageUrl ? (
-        /* TODO: replace <img> with <Image> when local file replaces imageUrl */
-        <img
-          src={data.imageUrl}
-          alt={data.description}
-          width={data.imageWidth}
-          height={data.imageHeight}
-          class="hero-img"
-          loading="eager"
-          transition:name={`photo-${data.slug}`}
-        />
-      ) : null}
-
+<BaseLayout title={data.title} description={data.description} image={image}>
+  <article>
+    <div class="frame">
+      <Image src={image} alt={data.description} widths={widths.length ? widths : [image.width]} sizes="100vw" loading="eager" fetchpriority="high" />
     </div>
 
-    <!-- Title and metadata -->
-    <div class="detail-meta">
-      <h1 class="detail-title">{data.title}</h1>
-      {(data.location || dateFormatted) && (
-        <p class="detail-info">
-          {[data.location, dateFormatted].filter(Boolean).join(' · ')}
-        </p>
+    <div class="text">
+      {place && (
+        <a class="sign" href={`/#${data.slug}`} aria-label={`${place.en}: see it on the map`}>
+          <span class="sign-ga" lang="ga">{place.ga}</span>
+          <span class="sign-en">{place.en}</span>
+          <span class="sign-km">{placeKm(place)}</span>
+        </a>
       )}
+      <h1 class="display">{data.title}</h1>
+      {(data.location || dateFormatted) && <p class="meta">{[data.location, dateFormatted].filter(Boolean).join(' · ')}</p>}
+      <p class="desc">{data.longDescription ?? data.description}</p>
+      {place && <p><a href={`/#${data.slug}`}>See it on the map</a></p>}
     </div>
 
-    <p class="detail-description">{data.longDescription ?? data.description}</p>
-
-    {/* TODO: related photos */}
-
-  </div>
+    <nav class="pager" aria-label="More photographs">
+      {prev ? <a href={`/photos/${prev.data.slug}/`} rel="prev">‹ {prev.data.title}</a> : <span />}
+      <a href="/photos/">All photographs</a>
+      {next ? <a href={`/photos/${next.data.slug}/`} rel="next">{next.data.title} ›</a> : <span />}
+    </nav>
+  </article>
 </BaseLayout>
 
 <style>
-  .detail-page {
-    max-width: 1280px;
-    margin: 0 auto;
-    padding: 0 40px 96px;
+  .frame {
+    display: grid;
+    place-items: center;
+    padding: 16px 0 0;
   }
-
-  .hero-wrap {
-    position: relative;
-    width: 100%;
-    max-height: 75vh;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  .hero-img {
+  .frame img {
     display: block;
-    width: 100%;
-    height: 100%;
-    max-height: 75vh;
+    width: auto;
+    height: auto;
+    max-width: 100%;
+    max-height: 80vh;
     object-fit: contain;
   }
-
-
-  .detail-meta {
-    padding-top: 32px;
+  .text {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 28px 18px 0;
   }
-
-  .detail-title {
-    font-family: 'Fraunces', Georgia, serif;
-    font-size: clamp(28px, 3vw, 42px);
-    font-weight: 400;
-    font-style: italic;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
-    color: #FF5C1F;
-    margin: 0 0 12px;
+  h1 {
+    font-size: clamp(40px, 7vw, 72px);
+    margin: 18px 0 6px;
   }
-
-  .detail-info {
-    font-family: 'IBM Plex Mono', ui-monospace, 'SF Mono', Menlo, monospace;
-    font-size: 12px;
-    color: #737373;
-    letter-spacing: 0.04em;
-    margin: 0;
+  .meta {
+    color: var(--muted);
+    margin: 0 0 10px;
   }
-
-  .detail-description {
-    max-width: 62ch;
-    margin: 28px 0 0;
-    font-size: 14px;
-    line-height: 1.7;
-    color: #0A0A0A;
+  .desc {
+    max-width: 38em;
+    font-size: 18px;
+    margin: 12px 0;
   }
-
-  @media (max-width: 767px) {
-    .detail-page {
-      padding: 0 20px 64px;
+  .pager {
+    max-width: 1300px;
+    margin: 32px auto 0;
+    padding: 0 18px;
+    display: grid;
+    grid-template-columns: 1fr auto 1fr;
+    gap: 16px;
+    align-items: center;
+  }
+  .pager a {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+  }
+  .pager a[rel='next'] {
+    justify-content: flex-end;
+    text-align: right;
+  }
+  @media (max-width: 599px) {
+    .pager {
+      grid-template-columns: 1fr 1fr;
     }
-
-    .hero-wrap {
-      max-height: 60vh;
+    .pager > :nth-child(2) {
+      grid-column: 1 / -1;
+      grid-row: 2;
     }
-
-    .hero-img {
-      max-height: 60vh;
-    }
-
-    .detail-meta {
-      padding-top: 24px;
+  }
+  @media (min-width: 800px) {
+    .text,
+    .pager {
+      padding-inline: 32px;
     }
   }
 </style>

@@ -1,6 +1,8 @@
 ---
 title: "One Manhattan Square"
 slug: "one-manhattan-square"
+place: newyork
+order: 18
 description: "Dystopian scenes of the imposing One Manhattan Square building looming above the fog"
 image: ./photo.jpg
 featured: false

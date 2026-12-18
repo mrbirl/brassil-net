@@ -1,6 +1,8 @@
 ---
 title: "Croagh Patrick Stars"
 slug: "croagh-patrick-stars"
+place: carrowniskey
+order: 12
 description: "A clear night Sky over the iconic Croagh Patrick. Taken on a cold winters night camping at Carrowniskey beach."
 image: ./photo.jpg
 featured: false

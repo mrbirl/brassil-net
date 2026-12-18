@@ -1,6 +1,8 @@
 ---
 title: "Salthill Sunset"
 slug: "salthill-sunset"
+place: galwaybay
+order: 1
 description: "Sunset, taken just offshore from where I'm living currently. Salthill in the sun is hard to beat."
 image: ./photo.jpg
 featured: false

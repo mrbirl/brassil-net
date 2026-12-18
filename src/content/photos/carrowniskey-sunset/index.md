@@ -1,6 +1,8 @@
 ---
 title: "Carrowniskey Sunset"
 slug: "carrowniskey-sunset"
+place: carrowniskey
+order: 11
 description: "The winter sun setting over Carrowniskey, county Mayo."
 image: ./photo.jpg
 featured: false
