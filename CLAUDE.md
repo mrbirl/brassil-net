@@ -94,7 +94,7 @@ Adding a new app = create one .md file here. No code changes.
 - `/photos` — all photos, grouped by place under road signs
 - `/photos/[slug]` — single photo, sign, title, description, prev/next, "See it on the map" (view-only)
 - `/apps` — index of apps from `src/content/apps/` (the workshop interior). Both it and the workshop are placeholders, free to be redesigned completely. **Currently closed:** `APPS_OPEN = false` in `src/site.ts` shows an "Opening soon" sign instead, makes the workshop's button say "Opening soon", marks `/apps` noindex and leaves it out of the nav and sitemap
-- `/contact` — photo, short line, links (email, GitHub, LinkedIn) and a contact form (`functions/api/contact.ts`). The form is **switched off** (`CONTACT_FORM_OPEN = false` in `src/site.ts`) until the Cloudflare setup in `TODO.md` is done. `/about` redirects here
+- `/contact` — photo, short line, links (email, GitHub, LinkedIn) and a contact form (`functions/api/contact.ts`), live since 2026-12-18. `CONTACT_FORM_OPEN` in `src/site.ts` switches the form (and the postbox's "Write a message") off again if needed. `/about` redirects here
 - `/404` — not-found page
 
 **Hidden until ready — planned to come back:**
@@ -163,9 +163,9 @@ Environment variables for the contact form (set in Cloudflare Pages dashboard �
 
 The form emails `CONTACT_EMAIL` from `src/site.ts` (sender `contact-form@brassil.net`, visitor in Reply-To). `CONTACT_EMAIL` must be a verified destination address in Cloudflare, or the send is refused on the free plan, and brassil.net must be onboarded as an Email Sending domain (its records live on `cf-bounce.brassil.net`; Gmail MX on the apex is untouched). DMARC is deliberately `p=none`.
 
-Turnstile **site key** (public) is `TURNSTILE_SITE_KEY` in `src/site.ts`.
+Turnstile **site key** (public) is `TURNSTILE_SITE_KEY` in `src/site.ts`: widget "brassil.net contact form" (Managed), allowed on brassil.net, brassil-net.pages.dev (preview subdomains included) and localhost. The API token is the account-owned "brassil-net contact form" token with Email Sending: Edit only. All three secrets are set for production and preview; a change to them only takes effect on the next deployment.
 
-Local development uses `.dev.vars` (gitignored; copy `.dev.vars.example`) for the same keys. Cloudflare's always-pass Turnstile test keys are in the example file and `src/site.ts`.
+Local development uses `.dev.vars` (gitignored; copy `.dev.vars.example`) for the same keys. Cloudflare's always-pass Turnstile test keys and how to use them are in the example file.
 
 ## Astro 6 notes
 

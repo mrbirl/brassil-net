@@ -1,7 +1,7 @@
 # TODO
 
 Working list for the live site. Tick items off as they land.
-Live now: the map homepage, view-only photos, Contact (email + links; the form is switched off until set up). No print sales (shelved). CV hidden; Apps shed closed (see "Later").
+Live now: the map homepage, view-only photos, Contact (email, links and the message form). No print sales (shelved). CV hidden; Apps shed closed (see "Later").
 
 ## Status (handoff for the next session)
 
@@ -25,7 +25,7 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 - [x] Map terrain data: Cian is happy no attribution is needed (2026-12-18)
 - [ ] Lighthouse on `/` (mobile) and on a photo page; check the map on a mid-range Android phone
 - [x] Merged to `main` and live (2026-12-18)
-- [x] Contact form switched off (`CONTACT_FORM_OPEN = false` in `src/site.ts`) until the Cloudflare setup below is done; email and links still shown
+- [x] Contact form switched off (`CONTACT_FORM_OPEN = false` in `src/site.ts`) until the Cloudflare setup below was done; switched back on 2026-12-18
 
 ## Launch 1: get the site live
 
@@ -46,10 +46,11 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 - [x] `functions/api/contact.ts`: Zod validation, honeypot, Turnstile, send via Cloudflare Email Service REST API
 - [x] SPF (`v=spf1 include:_spf.google.com ~all`) and DMARC (`p=none`) added to brassil.net, so Email Sending onboarding does not add its default `p=reject`
 - [ ] **Cian:** the short line (`TODO:` in the file), which photo (`PHOTO_SLUG`, currently `galway-bay-dusk`). LinkedIn: see Redesign above
-- [ ] **Cian (dashboard):** Email Service → onboard `brassil.net` as a sending domain; verify `cian@brassil.net` as a destination address
-- [ ] **Cian (dashboard):** Turnstile → add widget for `brassil.net` (+ `brassil-net.pages.dev`, `localhost`); put the site key in `src/site.ts` `TURNSTILE_SITE_KEY`
-- [ ] **Cian (dashboard):** API token with Email Sending: Edit; then in Pages → brassil-net → Settings → Variables and Secrets add `TURNSTILE_SECRET_KEY`, `CF_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN` (as secrets), and redeploy
-- [ ] Set `CONTACT_FORM_OPEN = true` in `src/site.ts` (it also brings back "Write a message" on the map's postbox), deploy, then send a test message from the live form; check it arrives and Reply goes to the sender
+- [x] Email Service: `brassil.net` onboarded as a sending domain (records on `cf-bounce.brassil.net` only; Gmail MX, SPF and DMARC `p=none` untouched); `cian@brassil.net` a verified destination address (2026-12-18)
+- [x] Turnstile widget "brassil.net contact form" (Managed) for `brassil.net`, `brassil-net.pages.dev`, `localhost`; site key in `src/site.ts` (2026-12-18)
+- [x] Account API token "brassil-net contact form" (Email Sending: Edit only); `TURNSTILE_SECRET_KEY`, `CF_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN` set as secrets in Pages → brassil-net, production and preview (2026-12-18)
+- [x] `CONTACT_FORM_OPEN = true` in `src/site.ts` (also brings back "Write a message" on the map's postbox); deployed 2026-12-18
+- [ ] **Cian:** send a test message from https://brassil.net/contact/; check it arrives and Reply goes to the sender
 
 ### Site plumbing
 - [x] 404 page
