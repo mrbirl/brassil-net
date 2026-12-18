@@ -11,11 +11,12 @@ export const CONTACT_EMAIL = 'cian@brassil.net';
 export const APPS_OPEN = false;
 
 /**
- * Whether /contact shows the message form. Off until the Cloudflare setup is done (see TODO.md →
- * Contact page): real TURNSTILE_SITE_KEY below, Email Sending onboarded, and the three secrets set
- * in Pages. Until then the page and the map's postbox show email and links only.
+ * Whether /contact shows the message form (and the map's postbox shows "Write a message").
+ * Needs the Cloudflare side in place: the Turnstile widget below, brassil.net onboarded for
+ * Email Sending, CONTACT_EMAIL a verified destination address, and the three secrets in Pages.
+ * Set to false to fall back to email and links only.
  */
-export const CONTACT_FORM_OPEN = false;
+export const CONTACT_FORM_OPEN = true;
 
 /** Listed on /contact and on the map's postbox card, in this order. */
 export const CONTACT_LINKS: Array<{ label: string; url: string; display: string }> = [
@@ -25,8 +26,8 @@ export const CONTACT_LINKS: Array<{ label: string; url: string; display: string 
 
 /**
  * Cloudflare Turnstile site key for the contact form. Public, safe to commit.
- * TODO: replace with the real site key from Cloudflare dashboard → Turnstile.
- * The value below is Cloudflare's always-pass *test* key, which only works with
- * the matching test secret (see .dev.vars.example).
+ * Widget "brassil.net contact form" (Managed) in Cloudflare dashboard → Turnstile, allowed on
+ * brassil.net, brassil-net.pages.dev (and its preview subdomains) and localhost. Its secret is
+ * TURNSTILE_SECRET_KEY in Pages. For local testing with Cloudflare's test keys, see .dev.vars.example.
  */
-export const TURNSTILE_SITE_KEY = '1x00000000000000000000AA';
+export const TURNSTILE_SITE_KEY = '0x4AAAAAAG18Gy1AxF8UH2Uo';

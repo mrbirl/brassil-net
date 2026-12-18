@@ -4,8 +4,10 @@
 
 # --- Contact form (functions/api/contact.ts) ---
 
-# Turnstile secret key. For local testing use Cloudflare's always-pass test secret
-# below; it pairs with the test site key in src/site.ts.
+# Turnstile secret key. src/site.ts holds the real site key, so the real secret
+# (dashboard → Turnstile → "brassil.net contact form") works on localhost.
+# Or test with Cloudflare's always-pass pair: this secret, plus temporarily setting
+# TURNSTILE_SITE_KEY in src/site.ts to 1x00000000000000000000AA (don't commit that).
 TURNSTILE_SECRET_KEY=1x0000000000000000000000000000000AA
 
 # Cloudflare account ID (dashboard → any zone → Overview, right sidebar).
