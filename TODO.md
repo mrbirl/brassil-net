@@ -72,8 +72,11 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 ## Domains (moving off AWS Route 53 → Cloudflare DNS + Cloudflare Registrar)
 Keep: brassil.net, birdleaf.io, clouddock.co, givepact.org, westcoastsurfer.com. Drop: donatesy.com (auto-renew off at AWS, lapses 2027-06-14).
 - [x] Cloudflare zones created with records copied exactly from Route 53; nameservers switched at AWS for all five (2026-12-17)
-- [ ] Confirm givepact.org and birdleaf.io show **active** in Cloudflare (pending at 2026-12-17 ~17:30 UTC; birdleaf.io was already unresolvable on AWS before the move)
-- [ ] **Cian:** transfer each to Cloudflare Registrar — turn off transfer lock at AWS, get the auth code (Transfer out), paste it and pay in Cloudflare dashboard → Domain Registration → Transfer. **Do birdleaf.io first** (AWS auto-renews it before 2027-01-22 at $71 vs $50 at Cloudflare)
+- [x] All five zones active on Cloudflare (2026-12-17)
+- [x] Transfers to Cloudflare Registrar started 2026-12-18 (locks off at AWS, auth codes entered, paid in Cloudflare)
+- [x] givepact.org transferred — registrar Cloudflare, expires 2028-06-26
+- [ ] brassil.net, westcoastsurfer.com, clouddock.co, birdleaf.io: `pendingtransfer`, waiting for the losing registrar (AWS; Gandi for .co/.io) to release — approve emails as they arrive, otherwise auto-release ~2026-12-23. Confirm each lands with a year added
+- [ ] **Cian:** turn off auto-renew for birdleaf.io at AWS while its transfer is pending (expires 2027-01-22)
 - [ ] After each transfer completes (and ≥1 week after the NS switch): delete its Route 53 hosted zone ($0.50/month each). Also delete the empty donatesy.com zone
 - [ ] Note: a Cloudflare Free zone that never activates is deleted after 28 days
 
