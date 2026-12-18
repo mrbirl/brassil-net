@@ -5,7 +5,7 @@
 import SiteHead from '../components/SiteHead.astro';
 import { Image, getImage } from 'astro:assets';
 import { photosByPlace, aspect } from '../lib/photos';
-import { APPS_OPEN, CONTACT_EMAIL, CONTACT_LINKS } from '../site';
+import { APPS_OPEN, CONTACT_EMAIL, CONTACT_FORM_OPEN, CONTACT_LINKS } from '../site';
 import '../styles/fonts.css';
 
 const groups = (await photosByPlace()).filter((g) => g.place);
@@ -70,7 +70,7 @@ const links = [...CONTACT_LINKS];
         </p>
         <p>
           {links.map((l) => <a href={l.url} target="_blank" rel="me noopener">{l.label}</a>)}
-          <a href="/contact/">Write a message</a>
+          {CONTACT_FORM_OPEN && <a href="/contact/">Write a message</a>}
         </p>
       </div>
       <p id="hint">Pick a photo to ride there, or <span class="mouse">hold to steer</span><span class="touch">hold and drag to steer</span></p>

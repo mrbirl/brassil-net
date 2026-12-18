@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { Image } from 'astro:assets';
 import { getCollection } from 'astro:content';
-import { CONTACT_EMAIL, CONTACT_LINKS, TURNSTILE_SITE_KEY } from '../site';
+import { CONTACT_EMAIL, CONTACT_FORM_OPEN, CONTACT_LINKS, TURNSTILE_SITE_KEY } from '../site';
 
 // TODO: Cian to choose the photo for this page. Any photo slug from src/content/photos works.
 const PHOTO_SLUG = 'galway-bay-dusk';
@@ -46,6 +46,7 @@ const { data } = photo;
           ))}
         </dl>
 
+        {CONTACT_FORM_OPEN && (
         <form id="contact-form" class="contact-form" action="/api/contact" method="post" novalidate>
           <label>
             <span>Name</span>
@@ -73,6 +74,7 @@ const { data } = photo;
             <p class="form-status" role="status" aria-live="polite"></p>
           </div>
         </form>
+        )}
       </div>
     </div>
   </div>

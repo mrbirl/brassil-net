@@ -10,6 +10,13 @@ export const CONTACT_EMAIL = 'cian@brassil.net';
  */
 export const APPS_OPEN = false;
 
+/**
+ * Whether /contact shows the message form. Off until the Cloudflare setup is done (see TODO.md →
+ * Contact page): real TURNSTILE_SITE_KEY below, Email Sending onboarded, and the three secrets set
+ * in Pages. Until then the page and the map's postbox show email and links only.
+ */
+export const CONTACT_FORM_OPEN = false;
+
 /** Listed on /contact and on the map's postbox card, in this order. */
 export const CONTACT_LINKS: Array<{ label: string; url: string; display: string }> = [
   { label: 'LinkedIn', url: 'https://www.linkedin.com/in/brassil', display: 'linkedin.com/in/brassil' },

@@ -14,7 +14,7 @@ The homepage (`/`) is that model. Every other page is the "dark room" the photo 
 |---|---|---|
 | `/` the map | Daylight model landscape, dusk by default (Day / Dusk / Night toggle) | Three.js canvas; `#e9a572` dusk veil while loading |
 | Interior pages (`/photos`, `/photos/[slug]`, `/contact`, 404) | The photo viewer: dark, photographs first | `night` `#12161a` |
-| `/apps` | Inside the workshop: warm light, pegboard | radial `#6b4a26` → `#2a2018` |
+| `/apps` | Inside the workshop: warm light, pegboard. Placeholder: open to a completely different design when the shed opens | radial `#6b4a26` → `#2a2018` |
 
 ## Colour
 

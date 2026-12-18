@@ -1,15 +1,16 @@
 # TODO
 
-Working list to first launch of the live site. Tick items off as they land.
-Scope for launch 1: view-only photos + Contact. No print sales (shelved). CV and Apps are hidden (planned to return, see "Later").
+Working list for the live site. Tick items off as they land.
+Live now: the map homepage, view-only photos, Contact (email + links; the form is switched off until set up). No print sales (shelved). CV hidden; Apps shed closed (see "Later").
 
 ## Status (handoff for the next session)
 
+- **2026-12-18: the redesign is LIVE** (the motorbike map; branch `redesign` merged to `main`). The Swiss mono version is in git history at `f67ed44`.
 - **2026-12-17: brassil.net is LIVE** on Cloudflare Pages (project `brassil-net`, `main` auto-deploys). DNS moved from Route 53 to Cloudflare (nameservers `brianna`/`denver.ns.cloudflare.com`); Gmail MX records verified and a test email arrived.
 - Domain migration off AWS in progress — see "Domains" below. Registrar is still Amazon for all of them until the transfers complete.
 - Unchecked items below are open; anything needing Cian's input is marked **Cian**.
 
-## Redesign: the map (branch `redesign`, December 2026)
+## Redesign: the map (live 2026-12-18)
 The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; interior pages restyled to match. See `DESIGN.md`.
 - [x] Scene ported to `src/scripts/land/` on npm `three@0.160.1`; assets bundled and fingerprinted
 - [x] Photos join the map by `place:` + `order:` frontmatter (`src/data/places.ts`); textures and thumbnails from `astro:assets`
@@ -18,12 +19,13 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 - [x] Idle throttle: ~10 fps after 8 s with nothing moving
 - [x] Self-hosted fonts (Big Shoulders Display, Hanken Grotesk); Google Fonts and `ClientRouter` removed
 - [x] `/photos`, `/photos/[slug]` (prev/next, "See it on the map"), `/contact`, `/404` restyled; `/apps` back, from the `apps` collection
-- [ ] **Cian:** review the PR preview deployment on phone and desktop (the in-app preview renders 3D in software, so ride speed and frame rate there are not representative)
+- [x] Cian reviewed the preview on phone and desktop (2026-12-18). Follow-ups done: touch steering is a thumb joystick; desktop field of view widened 42° → 50°
 - [x] LinkedIn URL `linkedin.com/in/brassil` confirmed (2026-12-18)
 - [x] Apps shed closed for now (`APPS_OPEN = false` in `src/site.ts`): the workshop says "Opening soon", `/apps` shows a closed sign and is noindex, Apps is out of the nav and sitemap. SurfTracker is not live; its entry is kept for later
 - [x] Map terrain data: Cian is happy no attribution is needed (2026-12-18)
 - [ ] Lighthouse on `/` (mobile) and on a photo page; check the map on a mid-range Android phone
-- [ ] Merge to `main` when happy (Cloudflare deploys on merge)
+- [x] Merged to `main` and live (2026-12-18)
+- [x] Contact form switched off (`CONTACT_FORM_OPEN = false` in `src/site.ts`) until the Cloudflare setup below is done; email and links still shown
 
 ## Launch 1: get the site live
 
@@ -47,7 +49,7 @@ The homepage is now the 3D motorbike map from the "Brassil.net by bike" mockup; 
 - [ ] **Cian (dashboard):** Email Service → onboard `brassil.net` as a sending domain; verify `cian@brassil.net` as a destination address
 - [ ] **Cian (dashboard):** Turnstile → add widget for `brassil.net` (+ `brassil-net.pages.dev`, `localhost`); put the site key in `src/site.ts` `TURNSTILE_SITE_KEY`
 - [ ] **Cian (dashboard):** API token with Email Sending: Edit; then in Pages → brassil-net → Settings → Variables and Secrets add `TURNSTILE_SECRET_KEY`, `CF_ACCOUNT_ID`, `CF_EMAIL_API_TOKEN` (as secrets), and redeploy
-- [ ] Send a test message from the live form; check it arrives and Reply goes to the sender
+- [ ] Set `CONTACT_FORM_OPEN = true` in `src/site.ts` (it also brings back "Write a message" on the map's postbox), deploy, then send a test message from the live form; check it arrives and Reply goes to the sender
 
 ### Site plumbing
 - [x] 404 page
@@ -90,6 +92,10 @@ Keep: brassil.net, birdleaf.io, clouddock.co, givepact.org, westcoastsurfer.com.
 - [x] Self-host fonts (redesign: Big Shoulders Display + Hanken Grotesk)
 - [ ] Remove `imageUrl/imageWidth/imageHeight` from the photo schema (all photos are local files now)
 - [ ] Decide whether to archive Shopify product history anywhere
+
+## Ideas (the map leaves room for these)
+- [ ] **Apps area, a completely different design**: the workshop on the map and `/apps` are placeholders (closed). Free to redesign both when there are apps to show
+- [ ] More fun additions on the map (Cian to pick): e.g. more places as photos are added, weather or season, sounds per place
 
 ## Shelved: print sales
 Not planned in the medium term. If revived, see `CLAUDE.md` → "Print-ordering flow (shelved)": request form + Turnstile + `functions/api/request-print.ts` (Zod, Cloudflare Email Service), env vars in Cloudflare. theprintspace creativehub API for fulfilment is a further step beyond that.

@@ -93,8 +93,8 @@ Adding a new app = create one .md file here. No code changes.
 - `/` — the map. Tabs: Photos (ride to a place), Apps (ride to the workshop, "Go inside" → `/apps`), Contact (ride to the postbox: email, links, "Write a message" → `/contact`). Addresses: `/#<photo-slug>`, `/#apps`, `/#contact` open parked there; riding to a new place adds a history entry, so Back works. The strip, contact sheet and viewer are built in HTML at build time, so they exist without WebGL; without JavaScript the page shows plain links
 - `/photos` — all photos, grouped by place under road signs
 - `/photos/[slug]` — single photo, sign, title, description, prev/next, "See it on the map" (view-only)
-- `/apps` — index of apps from `src/content/apps/` (the workshop interior). **Currently closed:** `APPS_OPEN = false` in `src/site.ts` shows an "Opening soon" sign instead, makes the workshop's button say "Opening soon", marks `/apps` noindex and leaves it out of the nav and sitemap
-- `/contact` — photo, short line, links (email, GitHub, LinkedIn) and a contact form (`functions/api/contact.ts`). `/about` redirects here
+- `/apps` — index of apps from `src/content/apps/` (the workshop interior). Both it and the workshop are placeholders, free to be redesigned completely. **Currently closed:** `APPS_OPEN = false` in `src/site.ts` shows an "Opening soon" sign instead, makes the workshop's button say "Opening soon", marks `/apps` noindex and leaves it out of the nav and sitemap
+- `/contact` — photo, short line, links (email, GitHub, LinkedIn) and a contact form (`functions/api/contact.ts`). The form is **switched off** (`CONTACT_FORM_OPEN = false` in `src/site.ts`) until the Cloudflare setup in `TODO.md` is done. `/about` redirects here
 - `/404` — not-found page
 
 **Hidden until ready — planned to come back:**
@@ -147,7 +147,7 @@ Full design system is in `DESIGN.md` — read that alongside this file for any v
 
 ## Development workflow
 
-Site-wide constants (contact email) live in `src/site.ts`.
+Site-wide constants live in `src/site.ts`: contact email and links, `APPS_OPEN`, `CONTACT_FORM_OPEN`, the Turnstile site key.
 
 - **Install:** `pnpm install`
 - **Dev server:** `pnpm dev` (runs on `localhost:4321`). Restart it after creating a content collection's first file: it doesn't notice an empty collection gaining one
